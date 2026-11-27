@@ -6,13 +6,22 @@ Usage (from the repository root)::
 
 What it does
 ------------
-1. Loads every ``*.yaml`` file in the data sub-folders (telescopes,
-   opportunities, datasets, software, idacs) with ``yaml.safe_load``. It
-   validates the raw file contents, never the enriched dictionaries the
-   loaders (``ikp_data.loaders``) build, because the models forbid the derived keys.
-2. Validates each file against its pydantic model (``ikp_data.schemas``).
-3. Runs the cross-record checks (``ikp_data.checks``).
-4. Prints a report grouped by file.
+Two steps, each a function other code can call:
+
+1. ``read_data_dir`` loads every ``*.yaml`` file in the data sub-folders
+   (telescopes, opportunities, datasets, software, idacs) with
+   ``yaml.safe_load``. It reads the raw file contents, never the enriched
+   dictionaries the loaders (``ikp_data.loaders``) build, because the models
+   forbid the derived keys. A missing folder or a file that cannot be read is
+   reported as a problem.
+2. ``validate_records`` checks a list of records against their pydantic models
+   (``ikp_data.schemas``), then runs the cross-record checks
+   (``ikp_data.checks``). It takes records in memory, so another tool, such as a
+   local editing app, can swap in an edited record and run exactly the checks
+   the command line runs.
+
+``validate_data_dir`` runs both steps, and the command line prints the report
+grouped by file.
 
 Exit status
 -----------
@@ -47,16 +56,19 @@ def _format_location(location: tuple) -> str:
     return ".".join(str(part) for part in location) or "(whole record)"
 
 
-def validate_data_dir(data_dir: Path) -> tuple[list[Problem], int]:
-    """Validate every record under ``data_dir``.
+def read_data_dir(data_dir: Path) -> tuple[list[RecordFile], list[Problem], int]:
+    """Read every record file under ``data_dir`` without validating its contents.
 
-    Returns the list of problems and the number of files checked.
+    Returns the records that were read, the problems found while reading
+    (a missing folder, a file that is not valid YAML or not UTF-8 text) and the
+    number of files found. A file that cannot be read is reported as a problem
+    and left out of the records.
     """
+    records: list[RecordFile] = []
     problems: list[Problem] = []
-    loaded: list[RecordFile] = []
     file_count = 0
 
-    for folder_name, model in MODEL_FOR_FOLDER.items():
+    for folder_name in MODEL_FOR_FOLDER:
         folder = data_dir / folder_name
         if not folder.is_dir():
             problems.append(
@@ -72,22 +84,53 @@ def validate_data_dir(data_dir: Path) -> tuple[list[Problem], int]:
             except yaml.YAMLError as err:
                 problems.append(Problem("error", label, f"not valid YAML: {err}"))
                 continue
-            loaded.append(RecordFile(folder_name, label, data))
+            except UnicodeDecodeError:
+                problems.append(Problem("error", label, "not UTF-8 text"))
+                continue
+            except ValueError as err:
+                # PyYAML raises a plain ValueError for an unquoted value that
+                # looks like a date but is not one, for example 2026-13-45.
+                problems.append(Problem("error", label, f"not valid YAML: {err}"))
+                continue
+            records.append(RecordFile(folder_name, label, data))
 
-            try:
-                model.model_validate(data)
-            except ValidationError as err:
-                for item in err.errors():
-                    problems.append(
-                        Problem(
-                            "error",
-                            label,
-                            f"{_format_location(item['loc'])}: {item['msg']}",
-                        )
+    return records, problems, file_count
+
+
+def validate_records(records: list[RecordFile]) -> list[Problem]:
+    """Validate records already held in memory.
+
+    Checks each record against its pydantic model, then runs the cross-record
+    checks. Works on any list of records, so a tool can swap in an edited record
+    and check it without writing a file.
+    """
+    problems: list[Problem] = []
+
+    for record in records:
+        model = MODEL_FOR_FOLDER[record.record_type]
+        try:
+            model.model_validate(record.data)
+        except ValidationError as err:
+            for item in err.errors():
+                problems.append(
+                    Problem(
+                        "error",
+                        record.file,
+                        f"{_format_location(item['loc'])}: {item['msg']}",
                     )
+                )
 
-    problems.extend(run_all_checks(loaded))
-    return problems, file_count
+    problems.extend(run_all_checks(records))
+    return problems
+
+
+def validate_data_dir(data_dir: Path) -> tuple[list[Problem], int]:
+    """Validate every record under ``data_dir``.
+
+    Returns the list of problems and the number of files checked.
+    """
+    records, read_problems, file_count = read_data_dir(data_dir)
+    return read_problems + validate_records(records), file_count
 
 
 def format_report(problems: list[Problem], file_count: int) -> str:
