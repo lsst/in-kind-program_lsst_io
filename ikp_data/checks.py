@@ -63,6 +63,18 @@ def _contribution_ids(data: dict) -> list[str]:
     return [v for v in values if isinstance(v, str) and v]
 
 
+def _related_ids(related: Any) -> list[str]:
+    """The string items of a ``related_contribution_ids`` value, or [] if it is not a list.
+
+    Items that are not strings (a mapping, a number, None) are skipped: the schema
+    reports them, and they cannot be looked up in a set of IDs (a mapping is not
+    hashable, so looking it up would crash the whole run).
+    """
+    if not isinstance(related, list):
+        return []
+    return [rid for rid in related if isinstance(rid, str)]
+
+
 # ---------------------------------------------------------------------------
 # 1. Unique identifiers
 # ---------------------------------------------------------------------------
@@ -162,9 +174,7 @@ def check_related_ids_resolve(records: list[RecordFile]) -> list[Problem]:
     problems: list[Problem] = []
 
     def check(record: RecordFile, related: Any, where: str) -> None:
-        if not isinstance(related, list):
-            return
-        for rid in related:
+        for rid in _related_ids(related):
             if rid not in known:
                 problems.append(
                     Problem(
@@ -204,9 +214,7 @@ def check_related_ids_are_datasets_or_software(records: list[RecordFile]) -> lis
         for record in _records_of(records, record_type):
             curated = record.data.get("curated")
             related = curated.get("related_contribution_ids") if isinstance(curated, dict) else None
-            if not isinstance(related, list):
-                continue
-            for rid in related:
+            for rid in _related_ids(related):
                 # Unknown IDs are the other check's job; here only wrong-type IDs.
                 if rid in everything and rid not in allowed:
                     problems.append(
@@ -244,7 +252,8 @@ def check_telescope_siblings(records: list[RecordFile]) -> list[Problem]:
     for cid, group in groups.items():
         if len(group) < 2:
             continue
-        if len({r.data.get("facility") for r in group}) > 1:
+        # repr() because a malformed facility (a list or mapping) is not hashable.
+        if len({repr(r.data.get("facility")) for r in group}) > 1:
             continue  # different facilities sharing an ID: differences are expected
         for field in SIBLING_CONSISTENCY_FIELDS:
             values = {repr(r.data.get(field)) for r in group}
@@ -301,7 +310,8 @@ def check_milestone_order(file: str, data: Any) -> list[Problem]:
             continue
         role = milestone.get("role")
         date = _as_date(milestone.get("date"))
-        if role and date:
+        # A role that is not a string is reported by the schema (and is not hashable).
+        if isinstance(role, str) and role and date:
             dated_by_role[role].append((date, str(milestone.get("label", ""))))
 
     problems: list[Problem] = []
@@ -387,10 +397,8 @@ def check_related_id_is_not_only_the_record_itself(records: list[RecordFile]) ->
         for record in _records_of(records, record_type):
             curated = record.data.get("curated")
             related = curated.get("related_contribution_ids") if isinstance(curated, dict) else None
-            if not isinstance(related, list):
-                continue
             own_ids = set(_contribution_ids(record.data))
-            for rid in related:
+            for rid in _related_ids(related):
                 if rid in own_ids and rid not in ids_by_type[twin_type]:
                     problems.append(
                         Problem(

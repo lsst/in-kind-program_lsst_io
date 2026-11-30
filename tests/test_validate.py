@@ -8,6 +8,8 @@ import dataclasses
 import shutil
 from pathlib import Path
 
+import pytest
+
 from ikp_data import validate
 
 FIXTURE_DATA_DIR = (
@@ -95,3 +97,40 @@ def test_unreadable_files_are_one_problem_each_and_others_still_validate(tmp_pat
     problems, _ = validate.validate_data_dir(data_dir)
     assert len([p for p in problems if p.file in by_file]) == 2
     assert any(p.file == "idacs/schema-error.yaml" for p in problems)
+
+
+# A value that is not a string where a contribution ID is expected. A mapping is
+# not hashable, so looking it up in a set of IDs would crash the run.
+MALFORMED_RELATED_IDS = [[{"a": 1}], [None], [5], [["nested"]], [{"a": 1}, "TST-FIX-S2"]]
+
+
+@pytest.mark.parametrize("bad_related", MALFORMED_RELATED_IDS)
+def test_non_string_related_ids_give_the_schema_error_and_do_not_crash(bad_related):
+    records, _, _ = validate.read_data_dir(FIXTURE_DATA_DIR)
+    dataset = _record_named(records, "datasets/TST-FIX-S2.yaml")
+    opportunity = next(r for r in records if r.record_type == "opportunities")
+    # Another file with an unrelated schema error, to show the run carries on.
+    idac = next(r for r in records if r.record_type == "idacs")
+    other = dict(idac.data, unexpected_key=1)
+
+    curated = dict(dataset.data.get("curated") or {}, related_contribution_ids=bad_related)
+    swapped = _swap(records, dataset.file, data=dict(dataset.data, curated=curated))
+    swapped = _swap(swapped, opportunity.file, data=dict(opportunity.data, related_contribution_ids=bad_related))
+    swapped = _swap(swapped, idac.file, data=other)
+
+    problems = validate.validate_records(swapped)
+
+    assert any(p.file == dataset.file and "related_contribution_ids" in p.message for p in problems)
+    assert any(p.file == opportunity.file and "related_contribution_ids" in p.message for p in problems)
+    assert any(p.file == idac.file for p in problems)
+
+
+def test_non_hashable_facility_and_milestone_role_do_not_crash():
+    records, _, _ = validate.read_data_dir(FIXTURE_DATA_DIR)
+    telescope = next(r for r in records if r.record_type == "telescopes")
+    opportunity = next(r for r in records if r.record_type == "opportunities")
+    twin = dataclasses.replace(telescope, file="telescopes/twin.yaml", data=dict(telescope.data, facility=["x"]))
+    milestones = [{"role": {"a": 1}, "date": "2027-01-01", "label": "x"}]
+    swapped = _swap(records, opportunity.file, data=dict(opportunity.data, milestones=milestones))
+
+    validate.validate_records(swapped + [twin])  # must not raise
