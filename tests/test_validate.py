@@ -61,14 +61,21 @@ def test_duplicate_id_in_memory_is_a_cross_record_problem():
     # A second dataset record that reuses the first one's contribution_id.
     duplicate = dataclasses.replace(dataset, file="datasets/duplicate.yaml")
 
-    problems = validate.validate_records(records + [duplicate])
+    records_in = records + [duplicate]
+    before = list(records_in)
 
-    assert problems, "a duplicate contribution_id should be reported"
-    assert all(p.severity == "error" for p in problems)
-    assert any("TST-FIX-S2" in p.message for p in problems)
+    problems = validate.validate_records(records_in)
+
+    assert records_in == before  # the input list is left alone
+
+    assert [p.file for p in problems] == [duplicate.file]  # the later file is reported
+    assert problems[0].severity == "error"
+    assert "TST-FIX-S2" in problems[0].message
+    assert "already used by" in problems[0].message
 
 
 def test_unreadable_files_are_one_problem_each_and_others_still_validate(tmp_path):
+    fixture_records, _, fixture_file_count = validate.read_data_dir(FIXTURE_DATA_DIR)
     data_dir = _copy_fixture_data(tmp_path)
     # An unquoted impossible date makes yaml.safe_load raise ValueError.
     (data_dir / "datasets" / "bad-date.yaml").write_text(
@@ -82,7 +89,7 @@ def test_unreadable_files_are_one_problem_each_and_others_still_validate(tmp_pat
     )
 
     records, read_problems, file_count = validate.read_data_dir(data_dir)
-    assert file_count == 12
+    assert file_count == fixture_file_count + 3
     assert {p.file for p in read_problems} == {
         "datasets/bad-date.yaml",
         "software/not-utf8.yaml",
@@ -92,7 +99,7 @@ def test_unreadable_files_are_one_problem_each_and_others_still_validate(tmp_pat
     assert by_file["datasets/bad-date.yaml"].startswith("not valid YAML")
     assert by_file["software/not-utf8.yaml"] == "not UTF-8 text"
     # Unreadable files are left out of the records.
-    assert len(records) == 10
+    assert len(records) == len(fixture_records) + 1
 
     problems, _ = validate.validate_data_dir(data_dir)
     assert len([p for p in problems if p.file in by_file]) == 2
@@ -134,3 +141,25 @@ def test_non_hashable_facility_and_milestone_role_do_not_crash():
     swapped = _swap(records, opportunity.file, data=dict(opportunity.data, milestones=milestones))
 
     validate.validate_records(swapped + [twin])  # must not raise
+
+
+def test_unopenable_files_are_one_problem_each_and_others_still_validate(tmp_path):
+    fixture_records, _, fixture_file_count = validate.read_data_dir(FIXTURE_DATA_DIR)
+    data_dir = _copy_fixture_data(tmp_path)
+    # A symlink whose target does not exist, and a folder that is named like a file.
+    (data_dir / "datasets" / "broken-link.yaml").symlink_to(tmp_path / "no-such-file")
+    (data_dir / "software" / "folder.yaml").mkdir()
+    (data_dir / "idacs" / "schema-error.yaml").write_text("unexpected_key: 1\n", encoding="utf-8")
+
+    records, read_problems, file_count = validate.read_data_dir(data_dir)
+
+    assert file_count == fixture_file_count + 3
+    assert {p.file for p in read_problems} == {"datasets/broken-link.yaml", "software/folder.yaml"}
+    assert len(read_problems) == 2
+    for problem in read_problems:
+        assert problem.message.startswith("could not be read: ")
+        assert str(tmp_path) not in problem.message  # no absolute path
+    assert len(records) == len(fixture_records) + 1
+
+    problems, _ = validate.validate_data_dir(data_dir)
+    assert any(p.file == "idacs/schema-error.yaml" for p in problems)

@@ -12,8 +12,9 @@ Two steps, each a function other code can call:
    (telescopes, opportunities, datasets, software, idacs) with
    ``yaml.safe_load``. It reads the raw file contents, never the enriched
    dictionaries the loaders (``ikp_data.loaders``) build, because the models
-   forbid the derived keys. A missing folder or a file that cannot be read is
-   reported as a problem.
+   forbid the derived keys. A missing folder is reported as a problem, and so is
+   a file that is not valid YAML, is not UTF-8 text, or cannot be opened or read
+   (a broken link, a folder named like a file, no permission).
 2. ``validate_records`` checks a list of records against their pydantic models
    (``ikp_data.schemas``), then runs the cross-record checks
    (``ikp_data.checks``). It takes records in memory, so another tool, such as a
@@ -60,9 +61,9 @@ def read_data_dir(data_dir: Path) -> tuple[list[RecordFile], list[Problem], int]
     """Read every record file under ``data_dir`` without validating its contents.
 
     Returns the records that were read, the problems found while reading
-    (a missing folder, a file that is not valid YAML or not UTF-8 text) and the
-    number of files found. A file that cannot be read is reported as a problem
-    and left out of the records.
+    (a missing folder, or a file that is not valid YAML, is not UTF-8 text, or
+    cannot be opened or read) and the number of files found. A file with a
+    problem is left out of the records, and the other files are still read.
     """
     records: list[RecordFile] = []
     problems: list[Problem] = []
@@ -90,7 +91,14 @@ def read_data_dir(data_dir: Path) -> tuple[list[RecordFile], list[Problem], int]
             except ValueError as err:
                 # PyYAML raises a plain ValueError for an unquoted value that
                 # looks like a date but is not one, for example 2026-13-45.
+                # (UnicodeDecodeError is also a ValueError, which is why it is
+                # caught first, above.)
                 problems.append(Problem("error", label, f"not valid YAML: {err}"))
+                continue
+            except OSError as err:
+                # A broken symlink, a folder named like a file, no permission.
+                # Only the system's message is shown, not the file's full path.
+                problems.append(Problem("error", label, f"could not be read: {err.strerror}"))
                 continue
             records.append(RecordFile(folder_name, label, data))
 
@@ -102,7 +110,9 @@ def validate_records(records: list[RecordFile]) -> list[Problem]:
 
     Checks each record against its pydantic model, then runs the cross-record
     checks. Works on any list of records, so a tool can swap in an edited record
-    and check it without writing a file.
+    and check it without writing a file. Each record's ``record_type`` must be one
+    of the data folder names (telescopes, opportunities, datasets, software,
+    idacs), as the records from ``read_data_dir`` are.
     """
     problems: list[Problem] = []
 
