@@ -78,7 +78,7 @@ Items axe marks "needs review" are listed for a person to judge and are never ex
 
 ## Card data validation
 
-Every card YAML file under `docs/contribution-types/_data/` must match its schema in `ikp_data/schemas.py`. CI runs `tox run -e validate`, and the pre-commit hook runs the same check. A malformed card (for example, one with an unknown field, a missing `last_updated`, or a misspelled status) fails with a message that names the file and the field. Run the check locally before you commit with `tox run -e validate`.
+Every card YAML file under `docs/contribution-types/_data/` must match its schema in `ikp_data/schemas.py`. CI runs `tox run -e validate`, and the pre-commit hook runs the same check. A malformed card (for example, one with an unknown field, a missing `last_updated`, or a misspelled status) fails with a message that names the file and the field. The check also covers the opportunity `summary` HTML (an error for unbalanced tags, a tag that is never finished, an unclosed comment, a CDATA section, script-capable elements, `on...` attributes and `javascript:`, `vbscript:` or `data:` URLs), and it warns, without failing the build, when an opportunity's `visible_until` is earlier than its last deadline or a telescope's `aperture` has no size in metres. Run the check locally before you commit with `tox run -e validate`.
 
 ## Card dates
 
