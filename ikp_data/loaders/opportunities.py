@@ -73,15 +73,15 @@ def load_opportunities(data_dir, today):
 
         # The phase also decides visibility: "hidden" means `visible_until` is
         # before today, so such a record is dropped below.
-        record["phase"] = opportunity_phase(record, today)
+        view = opportunity_view(record, today)
+        record["phase"] = view["phase"]
 
         # `passed` is computed from the date, so it can never go stale.
-        for milestone in record.get("milestones") or []:
+        for milestone, passed in zip(record.get("milestones") or [], view["milestones_passed"]):
             if isinstance(milestone, dict):
-                milestone["passed"] = milestone_passed(milestone, today)
+                milestone["passed"] = passed
                 milestone["date_text"] = milestone_date_text(milestone)
-
-        record["status_line"] = phase_status_line(record)
+        record["status_line"] = view["status_line"]
 
         dated_milestones = _dated_milestones(record.get("milestones"))
         future_dates = [d for d in dated_milestones if d >= today]
@@ -180,6 +180,50 @@ def opportunity_phase(record, today):
         return "in_review"
 
     return "closed"
+
+
+# ---------------------------------------------------------------------------
+# Everything the loader works out for one record
+# ---------------------------------------------------------------------------
+
+
+def opportunity_view(record, today):
+    """The lifecycle facts for one opportunity record on `today`, without changing it.
+
+    This is what ``load_opportunities`` computes for each record, as a public
+    function so another tool (such as an editing app that previews a card) can
+    get the same answers for one record in memory. It returns a dictionary:
+
+    * ``phase``: from ``opportunity_phase``;
+    * ``milestones_passed``: one entry per item of the record's ``milestones``
+      (in the same order): ``milestone_passed`` for a milestone dictionary,
+      ``None`` for any other item;
+    * ``status_line``: from ``phase_status_line``.
+
+    Pass the record through ``normalize_strings`` first, as ``load_opportunities``
+    does, so the text in the answer is the same.
+
+    `today` is a parameter and the clock is never read, so the answer depends
+    only on the arguments.
+    """
+    phase = opportunity_phase(record, today)
+    milestones = record.get("milestones") or []
+    milestones_passed = [
+        milestone_passed(m, today) if isinstance(m, dict) else None for m in milestones
+    ]
+
+    # `phase_status_line` reads the phase and each milestone's `passed` from the
+    # record, so give it a copy that has them. The caller's record stays as it was.
+    record_with_results = dict(record, phase=phase)
+    record_with_results["milestones"] = [
+        dict(m, passed=passed) if isinstance(m, dict) else m
+        for m, passed in zip(milestones, milestones_passed)
+    ]
+    return {
+        "phase": phase,
+        "milestones_passed": milestones_passed,
+        "status_line": phase_status_line(record_with_results),
+    }
 
 
 # ---------------------------------------------------------------------------
