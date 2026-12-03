@@ -163,3 +163,37 @@ def test_unopenable_files_are_one_problem_each_and_others_still_validate(tmp_pat
 
     problems, _ = validate.validate_data_dir(data_dir)
     assert any(p.file == "idacs/schema-error.yaml" for p in problems)
+
+
+def test_parse_and_read_messages_have_no_absolute_path_and_no_none(tmp_path, monkeypatch):
+    data_dir = _copy_fixture_data(tmp_path)
+    # A file PyYAML cannot parse: its own message would quote the file's full path.
+    (data_dir / "telescopes" / "bad-yaml.yaml").write_text("a: [1, 2\nb: {\n", encoding="utf-8")
+    # A read error that carries no operating-system message (strerror is None).
+    (data_dir / "software" / "no-reason.yaml").write_text("x: 1\n", encoding="utf-8")
+    real_read_text = Path.read_text
+    real_open = Path.open
+
+    def failing(real):
+        def wrapper(self, *args, **kwargs):
+            if self.name == "no-reason.yaml":
+                raise OSError("raised by Python, no system message")
+            return real(self, *args, **kwargs)
+
+        return wrapper
+
+    # Both are patched so the test does not depend on how the reader opens the file.
+    monkeypatch.setattr(Path, "read_text", failing(real_read_text))
+    monkeypatch.setattr(Path, "open", failing(real_open))
+
+    _, read_problems, _ = validate.read_data_dir(data_dir)
+
+    messages = {p.file: p.message for p in read_problems}
+    assert set(messages) == {"telescopes/bad-yaml.yaml", "software/no-reason.yaml"}
+    assert messages["telescopes/bad-yaml.yaml"].startswith("not valid YAML: ")
+    assert "line 2, column 2" in messages["telescopes/bad-yaml.yaml"]
+    assert messages["software/no-reason.yaml"] == "could not be read: OSError"
+    for message in messages.values():
+        assert str(tmp_path) not in message  # no absolute path
+        assert "/" not in message
+        assert "None" not in message
