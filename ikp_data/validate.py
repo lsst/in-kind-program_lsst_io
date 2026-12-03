@@ -57,6 +57,19 @@ def _format_location(location: tuple) -> str:
     return ".".join(str(part) for part in location) or "(whole record)"
 
 
+def _describe_yaml_error(err: yaml.YAMLError) -> str:
+    """A PyYAML error as one short message: the problem and its line and column.
+
+    PyYAML's own text can quote the file's full path, so the message is built
+    from the error's parts. The file name is already in the report's heading.
+    """
+    mark = getattr(err, "problem_mark", None)
+    problem = getattr(err, "problem", None)
+    if mark is None or problem is None:
+        return str(err).replace("\n", " ")
+    return f"{problem} (line {mark.line + 1}, column {mark.column + 1})"
+
+
 def read_data_dir(data_dir: Path) -> tuple[list[RecordFile], list[Problem], int]:
     """Read every record file under ``data_dir`` without validating its contents.
 
@@ -80,10 +93,13 @@ def read_data_dir(data_dir: Path) -> tuple[list[RecordFile], list[Problem], int]
             file_count += 1
             label = f"{folder_name}/{path.name}"
             try:
-                with path.open(encoding="utf-8") as handle:
-                    data = yaml.safe_load(handle)
+                # Parse text, not the open file: PyYAML puts a file's full path
+                # in its error messages, and a report must not show absolute paths.
+                data = yaml.safe_load(path.read_text(encoding="utf-8"))
             except yaml.YAMLError as err:
-                problems.append(Problem("error", label, f"not valid YAML: {err}"))
+                problems.append(
+                    Problem("error", label, f"not valid YAML: {_describe_yaml_error(err)}")
+                )
                 continue
             except UnicodeDecodeError:
                 problems.append(Problem("error", label, "not UTF-8 text"))
@@ -98,7 +114,11 @@ def read_data_dir(data_dir: Path) -> tuple[list[RecordFile], list[Problem], int]
             except OSError as err:
                 # A broken symlink, a folder named like a file, no permission.
                 # Only the system's message is shown, not the file's full path.
-                problems.append(Problem("error", label, f"could not be read: {err.strerror}"))
+                # strerror can be None (for example, an error raised by Python
+                # itself rather than the operating system), so fall back to the
+                # error's type name instead of printing "None".
+                reason = err.strerror or type(err).__name__
+                problems.append(Problem("error", label, f"could not be read: {reason}"))
                 continue
             records.append(RecordFile(folder_name, label, data))
 

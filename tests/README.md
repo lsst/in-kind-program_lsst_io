@@ -4,7 +4,7 @@ All tests run through one entry point:
 
     tox run -e test
 
-The suite has six parts:
+The suite has seven parts:
 
 * **Snapshot tests** (`test_conf_snapshots.py`): golden-file tests for the
   card loaders in `ikp_data/loaders/`. See below.
@@ -12,6 +12,11 @@ The suite has six parts:
   models in `ikp_data/schemas.py`, the cross-record checks, and the
   `python -m ikp_data.validate` command line. They run against the real card
   data and against small made-up records.
+* **Check tests** (`test_html_check.py`, `test_record_checks.py`, `test_opportunity_view.py`):
+  the light HTML check on an opportunity summary (each refused and accepted case, and why a
+  plain substring search is not enough), the checks for summary HTML, `visible_until` (not
+  before the last deadline) and telescope aperture, and `opportunity_view` against a
+  reference implementation that works in place on a copy.
 * **Validator step tests** (`test_validate.py`): `read_data_dir` (files that cannot be read are
   one problem each, and the other files are still checked) and `validate_records` (records
   held in memory, including a swapped-in edited record).

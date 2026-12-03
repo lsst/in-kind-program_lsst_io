@@ -13,7 +13,12 @@ visible when records are compared with each other:
 * sibling facilities that are meant to be described identically but have drifted;
 * an opportunity whose ``id`` differs from its file name;
 * an opportunity whose milestones are in an impossible order (results announced
-  before the deadline).
+  before the deadline);
+* an opportunity whose ``summary`` HTML is unbalanced or uses a script-capable
+  element, an event attribute or a script URL (``ikp_data.html_check``);
+* an opportunity that stops being shown (``visible_until``) before its last
+  deadline (a warning);
+* a telescope whose ``aperture`` text has no size in metres (a warning).
 
 Each check returns ``Problem`` objects instead of raising, so the validator can
 report every problem in one run. Checks work on the *raw* YAML dictionaries and
@@ -28,7 +33,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any, Iterable, Literal
 
-from ikp_data.derive import SIBLING_CONSISTENCY_FIELDS, slugify
+from ikp_data.derive import SIBLING_CONSISTENCY_FIELDS, largest_metre_value, slugify
+from ikp_data.html_check import check_summary_html
 
 Severity = Literal["error", "warning"]
 
@@ -413,6 +419,91 @@ def check_related_id_is_not_only_the_record_itself(records: list[RecordFile]) ->
 
 
 # ---------------------------------------------------------------------------
+# 5. Opportunity summary and visibility
+# ---------------------------------------------------------------------------
+
+
+def check_opportunity_summary_html(records: list[RecordFile]) -> list[Problem]:
+    """The ``summary`` of an opportunity is authored HTML, so it gets the light check.
+
+    The banner prints it without escaping, so a forgotten closing tag or a
+    pasted script would affect the whole page. Each thing refused is one error.
+    The rules are in ``ikp_data.html_check``.
+    """
+    problems: list[Problem] = []
+    for record in _records_of(records, "opportunities"):
+        summary = record.data.get("summary")
+        if not isinstance(summary, str):
+            continue  # a missing or wrong-type summary is reported by the schema
+        for sentence in check_summary_html(summary):
+            problems.append(Problem("error", record.file, f"summary: {sentence}"))
+    return problems
+
+
+def check_visible_until_not_before_last_deadline(records: list[RecordFile]) -> list[Problem]:
+    """Warn when an opportunity is hidden before its last deadline.
+
+    ``visible_until`` is the last day the banner is shown. If it is earlier than
+    the last milestone with role ``deadline``, the banner disappears while the
+    call is still open, which is usually a typo. Milestones with other roles
+    (``results``, ``next``) may fall after the banner is hidden by design, so
+    they are not compared. No deadline means no warning. It is a warning because
+    hiding the banner early can be intended. Unreadable dates are ignored.
+    """
+    problems: list[Problem] = []
+    for record in _records_of(records, "opportunities"):
+        visible_until = _as_date(record.data.get("visible_until"))
+        milestones = record.data.get("milestones")
+        if visible_until is None or not isinstance(milestones, list):
+            continue  # missing or unreadable values are reported by the schema
+        deadlines = [
+            date
+            for m in milestones
+            if isinstance(m, dict)
+            and m.get("role") == "deadline"
+            and (date := _as_date(m.get("date"))) is not None
+        ]
+        if deadlines and visible_until < max(deadlines):
+            problems.append(
+                Problem(
+                    "warning",
+                    record.file,
+                    f"visible_until ({visible_until}) is earlier than the last deadline "
+                    f"({max(deadlines)}), so the banner is hidden while the call is still open",
+                )
+            )
+    return problems
+
+
+# ---------------------------------------------------------------------------
+# 6. Telescope aperture
+# ---------------------------------------------------------------------------
+
+
+def check_telescope_aperture_has_a_size(records: list[RecordFile]) -> list[Problem]:
+    """Warn when a telescope's ``aperture`` text names no size in metres.
+
+    The table sorts and filters by the largest size in metres found in the text
+    (``ikp_data.derive.largest_metre_value``, the one parser the loaders use). Text
+    with no such size, like "TBD" or "large", sorts last and falls in no
+    filter band. It is a warning because the card still shows the text.
+    """
+    problems: list[Problem] = []
+    for record in _records_of(records, "telescopes"):
+        aperture = record.data.get("aperture")
+        if isinstance(aperture, str) and largest_metre_value(aperture) is None:
+            problems.append(
+                Problem(
+                    "warning",
+                    record.file,
+                    f"aperture '{aperture}' has no size in metres (for example '4.1m'), "
+                    "so the table cannot sort or filter this telescope by aperture",
+                )
+            )
+    return problems
+
+
+# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 
@@ -427,4 +518,7 @@ def run_all_checks(records: list[RecordFile]) -> list[Problem]:
     problems.extend(check_telescope_siblings(records))
     problems.extend(check_opportunity_milestones(records))
     problems.extend(check_opportunity_id_matches_file_name(records))
+    problems.extend(check_opportunity_summary_html(records))
+    problems.extend(check_visible_until_not_before_last_deadline(records))
+    problems.extend(check_telescope_aperture_has_a_size(records))
     return problems

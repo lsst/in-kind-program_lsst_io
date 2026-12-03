@@ -21,7 +21,7 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
           <h2 class="ikp-opp-title">{{ opp.title | e }}</h2>
           {# The status line sits under the title and says what the phase means ("Deadline 30 Sep 2026"). It is empty when the record lacks the milestone the phase needs. #}
           {% if opp.status_line %}<p class="ikp-opp-status">{{ opp.status_line | e }}</p>{% endif %}
-          {# The summary is deliberately not escaped: it is authored HTML (for example <strong>). Every other field below is plain text and is escaped. #}
+          {# The summary is deliberately not escaped: it is authored HTML (for example <strong>), and `validate` checks it (unbalanced tags, script-capable elements, event attributes and script URLs). Every other field below is plain text and is escaped. #}
           <p>{{ opp.summary }}</p>
           {% if opp.milestones %}
           {# role="list" is explicit because Safari drops the list semantics from a list styled list-style: none. #}
