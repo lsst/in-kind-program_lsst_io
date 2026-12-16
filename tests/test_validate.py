@@ -197,3 +197,23 @@ def test_parse_and_read_messages_have_no_absolute_path_and_no_none(tmp_path, mon
         assert str(tmp_path) not in message  # no absolute path
         assert "/" not in message
         assert "None" not in message
+
+
+def test_a_deeply_nested_file_is_one_problem_and_others_still_read(tmp_path):
+    fixture_records, _, fixture_file_count = validate.read_data_dir(FIXTURE_DATA_DIR)
+    data_dir = _copy_fixture_data(tmp_path)
+    # A well-formed document with 3000 levels of nesting overflows the YAML
+    # parser's recursion limit.
+    deep_yaml = "[" * 3000 + "]" * 3000
+    (data_dir / "telescopes" / "too-deep.yaml").write_text(deep_yaml, encoding="utf-8")
+
+    records, read_problems, file_count = validate.read_data_dir(data_dir)
+
+    assert file_count == fixture_file_count + 1
+    assert len(read_problems) == 1
+    problem = read_problems[0]
+    assert (problem.severity, problem.file) == ("error", "telescopes/too-deep.yaml")
+    assert problem.message == "not valid YAML: nested too deeply"
+    assert str(tmp_path) not in problem.message  # no absolute path
+    assert "Traceback" not in problem.message
+    assert len(records) == len(fixture_records)  # every good file was read

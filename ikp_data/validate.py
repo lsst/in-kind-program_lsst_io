@@ -77,6 +77,7 @@ def read_data_dir(data_dir: Path) -> tuple[list[RecordFile], list[Problem], int]
     (a missing folder, or a file that is not valid YAML, is not UTF-8 text, or
     cannot be opened or read) and the number of files found. A file with a
     problem is left out of the records, and the other files are still read.
+    A file nested too deeply for the parser counts as not valid YAML.
     """
     records: list[RecordFile] = []
     problems: list[Problem] = []
@@ -103,6 +104,13 @@ def read_data_dir(data_dir: Path) -> tuple[list[RecordFile], list[Problem], int]
                 continue
             except UnicodeDecodeError:
                 problems.append(Problem("error", label, "not UTF-8 text"))
+                continue
+            except RecursionError:
+                # Several hundred levels of nested "[" or "{" (about 500 with
+                # Python's default recursion limit) overflow the parser. Report
+                # the file with a plain sentence (the traceback is long and
+                # names paths) and go on with the other files.
+                problems.append(Problem("error", label, "not valid YAML: nested too deeply"))
                 continue
             except ValueError as err:
                 # PyYAML raises a plain ValueError for an unquoted value that
