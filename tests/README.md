@@ -4,7 +4,7 @@ All tests run through one entry point:
 
     tox run -e test
 
-The suite has seven parts:
+The suite has eight parts:
 
 * **Snapshot tests** (`test_conf_snapshots.py`): golden-file tests for the
   card loaders in `ikp_data/loaders/`. See below.
@@ -29,6 +29,12 @@ The suite has seven parts:
   the pages have no inline style or script, that table rows and map markers name an existing
   card and carry the filter data, that "Also see" links resolve (across pages and within one),
   and what a card says (observing mode, process note, header, contacts).
+* **Escaping tests** (`test_rst_text.py`, `test_answer_escaping.py`, `test_raw_html_escaping.py`,
+  `test_form_answer_check.py`): a form answer or title stays text. `rst_text` escapes what
+  reStructuredText reads as markup and writes plain `http(s)` URLs and emails as links; the card
+  templates escape every value they write into raw HTML; the software link split refuses an unsafe
+  label or URL; and the validator refuses an answer that reads as a bad link. Each test reads the
+  result back with docutils or `html.parser` and uses invented hostile values.
 * **Link-check gate tests** (`test_linkcheck_gate.py`): the script that reads
   the link checker's report and decides whether the build passes (working
   links pass, timeouts warn, broken links fail).
