@@ -31,19 +31,19 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
         <label>Category
           <select id="ikp-sw-filter-cat" data-filter-key="cat">
             <option value="">All</option>
-            {% for label, slug in all_categories %}<option value="cat-{{ slug }}">{{ label }}</option>{% endfor %}
+            {% for label, slug in all_categories %}<option value="cat-{{ slug | e }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         <label>Science keyword (UAT)
           <select id="ikp-sw-filter-uat" data-filter-key="uat">
             <option value="">All</option>
-            {% for label, slug in all_uat %}<option value="uat-{{ slug }}">{{ label }}</option>{% endfor %}
+            {% for label, slug in all_uat %}<option value="uat-{{ slug | e }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         <label>Primary recipient
           <select id="ikp-sw-filter-recipient" data-filter-key="recipient">
             <option value="">All</option>
-            {% for label, slug in all_recipients %}<option value="recipient-{{ slug }}">{{ label }}</option>{% endfor %}
+            {% for label, slug in all_recipients %}<option value="recipient-{{ slug | e }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         <label>Status
@@ -78,17 +78,17 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
         </thead>
         <tbody>
           {% for item in software %}
-          <tr class="ikp-row" data-card="{{ item.anchor }}"{% for key, tokens in item.filters.items() %} data-filter-{{ key }}="{{ tokens | join(' ') }}"{% endfor %}
-              data-title="{{ item.title }}"
-              data-category="{{ item.form_data.category or '' }}"
-              data-recipient="{{ item.form_data.primary_recipient_group or '' }}"
-              data-status="{{ item.status }}"
-              data-updated="{{ item.last_updated }}">
-            <td><button type="button" class="ikp-title-link">{{ item.title }} ({{ item.contribution_id }})</button></td>
-            <td>{{ item.form_data.category or 'TBD' }}</td>
-            <td>{{ item.form_data.primary_recipient_group or 'TBD' }}</td>
+          <tr class="ikp-row" data-card="{{ item.anchor | e }}"{% for key, tokens in item.filters.items() %} data-filter-{{ key }}="{{ tokens | join(' ') | e }}"{% endfor %}
+              data-title="{{ item.title | e }}"
+              data-category="{{ (item.form_data.category or '') | e }}"
+              data-recipient="{{ (item.form_data.primary_recipient_group or '') | e }}"
+              data-status="{{ item.status | e }}"
+              data-updated="{{ item.last_updated | e }}">
+            <td><button type="button" class="ikp-title-link">{{ item.title | e }} ({{ item.contribution_id | e }})</button></td>
+            <td>{{ (item.form_data.category or 'TBD') | e }}</td>
+            <td>{{ (item.form_data.primary_recipient_group or 'TBD') | e }}</td>
             <td>{% if item.status == 'available' %}<span class="ikp-badge ikp-badge-success">Available</span>{% else %}<span class="ikp-badge ikp-badge-muted">In progress</span>{% endif %}</td>
-            <td>{{ item.last_updated }}</td>
+            <td>{{ item.last_updated | e }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -130,15 +130,15 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
 
           .. raw:: html
 
-             <div class="ikp-desc" id="{{ item.anchor }}-desc">{{ item.description_html }}</div>
-             <button type="button" class="ikp-expand-btn" aria-controls="{{ item.anchor }}-desc" aria-expanded="false" hidden data-expand-label="Read full description" data-collapse-label="Show less">Read full description <span aria-hidden="true">&#9662;</span></button>
+             <div class="ikp-desc" id="{{ item.anchor | e }}-desc">{{ item.description_html }}</div>
+             <button type="button" class="ikp-expand-btn" aria-controls="{{ item.anchor | e }}-desc" aria-expanded="false" hidden data-expand-label="Read full description" data-collapse-label="Show less">Read full description <span aria-hidden="true">&#9662;</span></button>
 
           {% for rel in item.related %}
           {% if rel.href %}
 
           .. raw:: html
 
-             <a class="ikp-also-see" href="{{ rel.href }}">Also see: {{ rel.kind }} ({{ rel.contribution_id }}) <span aria-hidden="true">&rarr;</span></a>
+             <a class="ikp-also-see" href="{{ rel.href | e }}">Also see: {{ rel.kind | e }} ({{ rel.contribution_id | e }}) <span aria-hidden="true">&rarr;</span></a>
 
           {% endif %}
           {% endfor %}

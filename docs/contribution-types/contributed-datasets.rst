@@ -31,19 +31,19 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
         <label>Data type
           <select id="ikp-filter-dt" data-filter-key="dt">
             <option value="">All</option>
-            {% for label, slug in all_data_types %}<option value="dt-{{ slug }}">{{ label }}</option>{% endfor %}
+            {% for label, slug in all_data_types %}<option value="dt-{{ slug | e }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         <label>Wavelength
           <select id="ikp-filter-wl" data-filter-key="wl">
             <option value="">All</option>
-            {% for label, slug in all_wavelengths %}<option value="wl-{{ slug }}">{{ label }}</option>{% endfor %}
+            {% for label, slug in all_wavelengths %}<option value="wl-{{ slug | e }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         <label>Science keyword (UAT)
           <select id="ikp-filter-uat" data-filter-key="uat">
             <option value="">All</option>
-            {% for label, slug in all_uat %}<option value="uat-{{ slug }}">{{ label }}</option>{% endfor %}
+            {% for label, slug in all_uat %}<option value="uat-{{ slug | e }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         <label>Status
@@ -79,19 +79,19 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
         </thead>
         <tbody>
           {% for ds in datasets %}
-          <tr class="ikp-row" data-card="{{ ds.anchor }}"{% for key, tokens in ds.filters.items() %} data-filter-{{ key }}="{{ tokens | join(' ') }}"{% endfor %}
-              data-title="{{ ds.title }}"
-              data-datatype="{{ (ds.form_data.data_type or []) | join(', ') }}"
-              data-wavelength="{{ (ds.curated.wavelength_regime or []) | join(', ') }}"
-              data-recipient="{{ ds.curated.primary_recipient or '' }}"
-              data-status="{{ ds.status }}"
-              data-updated="{{ ds.last_updated }}">
-            <td><button type="button" class="ikp-title-link">{{ ds.title }} ({{ ds.contribution_id }})</button></td>
-            <td>{{ (ds.form_data.data_type or []) | join(', ') or 'TBD' }}</td>
-            <td>{{ (ds.curated.wavelength_regime or []) | join(', ') or 'TBD' }}</td>
-            <td>{{ ds.curated.primary_recipient or 'TBD' }}</td>
+          <tr class="ikp-row" data-card="{{ ds.anchor | e }}"{% for key, tokens in ds.filters.items() %} data-filter-{{ key }}="{{ tokens | join(' ') | e }}"{% endfor %}
+              data-title="{{ ds.title | e }}"
+              data-datatype="{{ (ds.form_data.data_type or []) | join(', ') | e }}"
+              data-wavelength="{{ (ds.curated.wavelength_regime or []) | join(', ') | e }}"
+              data-recipient="{{ (ds.curated.primary_recipient or '') | e }}"
+              data-status="{{ ds.status | e }}"
+              data-updated="{{ ds.last_updated | e }}">
+            <td><button type="button" class="ikp-title-link">{{ ds.title | e }} ({{ ds.contribution_id | e }})</button></td>
+            <td>{{ (ds.form_data.data_type or []) | join(', ') | e or 'TBD' }}</td>
+            <td>{{ (ds.curated.wavelength_regime or []) | join(', ') | e or 'TBD' }}</td>
+            <td>{{ (ds.curated.primary_recipient or 'TBD') | e }}</td>
             <td>{% if ds.status == 'available' %}<span class="ikp-badge ikp-badge-success">Available</span>{% else %}<span class="ikp-badge ikp-badge-muted">In progress</span>{% endif %}</td>
-            <td>{{ ds.last_updated }}</td>
+            <td>{{ ds.last_updated | e }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -154,7 +154,7 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
 
           .. raw:: html
 
-             <button type="button" class="ikp-more-btn" aria-controls="{{ ds.anchor }}-more" aria-expanded="false" hidden data-expand-label="Show more details" data-collapse-label="Show fewer details">Show more details <span aria-hidden="true">&#9662;</span></button>
+             <button type="button" class="ikp-more-btn" aria-controls="{{ ds.anchor | e }}-more" aria-expanded="false" hidden data-expand-label="Show more details" data-collapse-label="Show fewer details">Show more details <span aria-hidden="true">&#9662;</span></button>
           {% else %}
           {{ ds.curated.summary or 'TBD' }}
 
@@ -166,7 +166,7 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
 
           .. raw:: html
 
-             <a class="ikp-also-see" href="{{ rel.href }}">Also see: {{ rel.kind }} ({{ rel.contribution_id }}) <span aria-hidden="true">&rarr;</span></a>
+             <a class="ikp-also-see" href="{{ rel.href | e }}">Also see: {{ rel.kind | e }} ({{ rel.contribution_id | e }}) <span aria-hidden="true">&rarr;</span></a>
 
           {% endif %}
           {% endfor %}
