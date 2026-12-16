@@ -38,12 +38,17 @@ import re
 from html.parser import HTMLParser
 
 # Elements that can run script, load other pages or change the page around the
-# banner. Names are compared in lowercase.
+# banner. Names are compared in lowercase. The last row holds elements whose
+# contents browsers read as text, not as tags ("plaintext" and "xmp" turn the
+# rest of the banner, or the page, into text), elements that change or hide page
+# content ("title", "body", "html", "noembed", "noframes"), and one that loads
+# another page ("portal").
 REFUSED_ELEMENTS = frozenset(
     {
         "script", "style", "iframe", "frame", "frameset", "object", "embed", "applet",
         "form", "input", "button", "textarea", "select", "link", "meta", "base",
         "template", "svg", "math", "noscript",
+        "plaintext", "xmp", "noembed", "noframes", "title", "body", "html", "portal",
     }
 )  # fmt: skip
 
