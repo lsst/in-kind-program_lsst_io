@@ -103,22 +103,22 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
       {% for item in software %}
       .. _{{ item.anchor }}:
 
-      .. grid-item-card:: {{ item.title }}
+      .. grid-item-card:: {{ item.title_rst }}
           :class-item: ikp-sw-card ikp-card
 
           {{ item.contribution_id }}{% if item.display_country %} - {{ item.display_country }}{% endif %}
           ^^^
-          {% for kw in item.uat_keywords %}:bdg-light:`{{ kw }}` {% endfor %}
+          {% for kw in item.uat_keywords_rst %}:bdg-light:`{{ kw }}` {% endfor %}
 
-          **Primary recipient:** {{ item.form_data.primary_recipient_group or 'TBD' }}
+          **Primary recipient:** {{ item.form_rst.primary_recipient_group or 'TBD' }}
 
-          {% if item.form_data.additional_recipient_groups %}**Additional recipients:** {{ item.form_data.additional_recipient_groups | join(', ') }}{% endif %}
+          {% if item.form_rst.additional_recipient_groups %}**Additional recipients:** {{ item.form_rst.additional_recipient_groups | join(', ') }}{% endif %}
 
-          **Category:** {{ item.form_data.category or 'TBD' }}
+          **Category:** {{ item.form_rst.category or 'TBD' }}
 
-          {% if item.status == 'available' and item.display_version %}**Version:** {{ item.display_version }}{% endif %}
+          {% if item.status == 'available' and item.display_version %}**Version:** {{ item.display_version_rst }}{% endif %}
 
-          {% if item.form_data.software_name %}**Software:** {{ item.form_data.software_name }}{% endif %}
+          {% if item.form_rst.software_name %}**Software:** {{ item.form_rst.software_name }}{% endif %}
 
           {% if item.approx_start %}**Start (approx.):** {{ item.approx_start }}{% endif %}
 
@@ -126,7 +126,7 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
 
           {% if item.documentation_links %}**Documentation:** {% for link in item.documentation_links %}`{{ link.label }} <{{ link.url }}>`__{{ ", " if not loop.last else "" }}{% endfor %}{% endif %}
 
-          {% if item.form_data.support %}**Support:** {{ item.form_data.support }}{% endif %}
+          {% if item.form_rst.support %}**Support:** {{ item.form_rst.support }}{% endif %}
 
           .. raw:: html
 

@@ -119,6 +119,9 @@
           "Optical"
         ]
       },
+      "data_types_rst": [
+        "Value-Added Catalogs"
+      ],
       "display_country": "Serbia",
       "filters": {
         "dt": [
@@ -172,6 +175,39 @@
         "uat_concepts": "Active galactic nuclei16 --- Astroinformatics78 --- {Sky surveys}{1464}--Catalogues205 --- Astrostatistics1882 --- Light curves 918 --- {Period search}{1955}---{Photometry}{2168}---{Time series analysis}{1916}}",
         "validation_limitations": "QA in Kovačević et al. 2026 (ApJS, accepted): permutation significance, cross-band IoU consistency, sinusoidal vetting (SN larger 1.5, phase-lag larger than 0.10), FDR control (Benjamini–Hochberg, none rejected); reliability via Dawid–Skene (0.023) and alias-floor (0.975) purity. Limitations: prototype DP1 catalogue; 7-week baseline, possible to infer day-scale only; strong diurnal aliasing (0.5, 1, 2 d); sample g,r,i,z larger than 50 epochs (428 of1,456; u/y excluded); conservative (1 strong + 15 medium of 230); asymmetric baseline-limited period errors."
       },
+      "form_rst": {
+        "access_mechanisms": [
+          "TAP / Virtual Observatory Service",
+          "API",
+          "Web Portal / Interface"
+        ],
+        "access_url": "`https://ser-sag.pmf.kg.ac.rs:8081/agn_catalogue.php <https://ser-sag.pmf.kg.ac.rs:8081/agn_catalogue.php>`__",
+        "authentication": "Rubin Data Rights verification (RSP authentication)",
+        "citation": "Citation. Users of the QhX AGN variability catalogue / QhX Hub should cite the catalogue paper (Kovačević et al. 2026, ApJSS ) and its technical documentation (Stanković Cerović et al. 2025, Zenodo, doi\\:10.5281/zenodo.17914817). Acknowledgement. In addition to the citations above, please include\\: \"This work makes use of data/software products from the QhX contribution, developed as a contribution to the Rubin community through the Rubin In-Kind program, with contribution ID SER-SAG-S1.\" License. The catalogue data products are open-access; access to the full catalogue via the QhX Hub is granted to Rubin Data Rights Holders on request (ORCID authentication), consistent with Rubin data-rights policy.",
+        "data_schema_link": "`https://zenodo.org/records/18248330 <https://zenodo.org/records/18248330>`__",
+        "data_type": [
+          "Value-Added Catalogs"
+        ],
+        "data_volume": "The current QhX Hub is based on known quasars in LSST DP1. Of approximately 1,500 cross-matched quasars, 428 met the sampling criteria and form the analysed sample. For these sources the Hub stores statistical results (object-level and per-band tables, including light-curve features and coherence/vetting metrics) together with per-object images and interactive plots. The current total data volume is of order a few hundred megabytes, dominated by the image and interactive-plot products; it will scale with successive LSST Data Releases.",
+        "final_report": "The final/completion summary was included in the FY26 Q3 Quarterly Update (June 2026), which reported completion of the QhX software and QhX Hub development (along QNPy/Latte) and the transition to maintenance. It was also reflected in the FY25 Annual Evaluation, which stated the contribution had delivered the fully operable pipeline and entered the maintenance and deployment phase.",
+        "generation_methods": "Generated with the QhX pipeline delivered under this contribution (ID SER-SAG-S1)\\: wavelet (WWZ) time–frequency analysis + 2D period–period cross-correlation with statistical vetting (significance, period-error bounds, IoU). Input DP1 light curves selected by cross-matching DP1 sources (via LSDB) with external AGN catalogues (DESI, Quaia, MilliQuas, ZTF/QZO); products served through the QhX Hub. Software\\: `https://github.com/LSST-SER-SAG-S1/QhX1 <https://github.com/LSST-SER-SAG-S1/QhX1>`__ (Kovačević et al. 2026, JOSS, doi\\:10.21105/joss.08163), Catalogue\\: Kovačević et al. 2026 (ApJS, accepted). Docs\\: Cerovic et al 2026 doi\\:10.5281/zenodo.17914817.",
+        "hosting_location": "It resides on data cloud machine at University of Kragujevac that is obtained through TVS SC Kickstarter grant `https://faculty.washington.edu/ivezic/lsst/LOI2022Plitvice/Simic_Regional_Storage_Support_for_LSST_Related_Science.pdf <https://faculty.washington.edu/ivezic/lsst/LOI2022Plitvice/Simic_Regional_Storage_Support_for_LSST_Related_Science.pdf>`__",
+        "maintenance_notes": "repository/release upkeep, bug fixing, dependency updates, and documentation/tutorial maintenance, continued application to new Rubin data releases; user support and occasional training; and dissemination through publications, presentations, and QhX Hub citizen-science activities. Estimated effort ~0.05–0.10 FTE across the team.",
+        "maintenance_plan": "Discrete future Data Releases (e.g. DR2)",
+        "submitted": true,
+        "support_channel": "`agncatalogue.sersag@gmail.com <mailto:agncatalogue.sersag@gmail.com>`__",
+        "tutorials_docs": "QhX Hub (\\ `https://ser-sag.pmf.kg.ac.rs:8081/agn_catalogue.php <https://ser-sag.pmf.kg.ac.rs:8081/agn_catalogue.php>`__\\ , doi\\:10.5281/zenodo.17914817)",
+        "uat_category": [
+          "Astronomy software",
+          "Astrophysics",
+          "Exoplanet astronomy",
+          "Stellar astronomy",
+          "Planetary science",
+          "Solar system"
+        ],
+        "uat_concepts": "Active galactic nuclei16 --- Astroinformatics78 --- {Sky surveys}{1464}--Catalogues205 --- Astrostatistics1882 --- Light curves 918 --- {Period search}{1955}---{Photometry}{2168}---{Time series analysis}{1916}}",
+        "validation_limitations": "QA in Kovačević et al. 2026 (ApJS, accepted)\\: permutation significance, cross-band IoU consistency, sinusoidal vetting (SN larger 1.5, phase-lag larger than 0.10), FDR control (Benjamini–Hochberg, none rejected); reliability via Dawid–Skene (0.023) and alias-floor (0.975) purity. Limitations\\: prototype DP1 catalogue; 7-week baseline, possible to infer day-scale only; strong diurnal aliasing (0.5, 1, 2 d); sample g,r,i,z larger than 50 epochs (428 of1,456; u/y excluded); conservative (1 strong + 15 medium of 230); asymmetric baseline-limited period errors."
+      },
       "institute": "SAGNT",
       "last_updated": "2026-11-17",
       "related": [
@@ -188,7 +224,16 @@
       ],
       "search_text": "science pipeline development for analysis of variability of celestial sources in the lsst agn and tvs science collaboration (associated dataset) the qhx hub provides a value-added catalogue of variability for known quasars in rubin data preview 1. of about 1,500 dp1 sources cross-matched with external agn catalogues, 428 met the sampling criteria. for each, the hub serves object-level and per-band tables of light-curve features and periodicity and coherence metrics, together with images and interactive plots. the products are made with the qhx wavelet and cross-correlation pipeline (contribution ser-sag-s1), and the catalogue will grow with each lsst data release. lsst agn science collaboration value-added catalogs optical astronomy software astrophysics exoplanet astronomy stellar astronomy planetary science solar system",
       "status": "available",
-      "title": "Science Pipeline Development for analysis of variability of celestial sources in the LSST AGN and TVS Science Collaboration (associated dataset)"
+      "title": "Science Pipeline Development for analysis of variability of celestial sources in the LSST AGN and TVS Science Collaboration (associated dataset)",
+      "title_rst": "Science Pipeline Development for analysis of variability of celestial sources in the LSST AGN and TVS Science Collaboration (associated dataset)",
+      "uat_categories_rst": [
+        "Astronomy software",
+        "Astrophysics",
+        "Exoplanet astronomy",
+        "Stellar astronomy",
+        "Planetary science",
+        "Solar system"
+      ]
     },
     {
       "anchor": "ds-cid-ukd-ukd-s9",
@@ -209,6 +254,9 @@
           "IR"
         ]
       },
+      "data_types_rst": [
+        "Value-Added Catalogs"
+      ],
       "display_country": "United Kingdom",
       "filters": {
         "dt": [
@@ -262,6 +310,38 @@
         "uat_concepts": null,
         "validation_limitations": "Software tested with CI as well as validated on a host of non-LSST cross-matches in development."
       },
+      "form_rst": {
+        "access_mechanisms": [
+          "TAP / Virtual Observatory Service",
+          "Web Portal / Interface",
+          "Rubin Science Platform (RSP) Integration"
+        ],
+        "access_url": null,
+        "authentication": "Rubin Data Rights verification (RSP authentication)",
+        "citation": "Wilson & Naylor, 2017, MNRAS, 468, 2517 Wilson & Naylor, 2018a, MNRAS, 473, 5570 Wilson & Naylor, 2018b, MNRAS, 481, 2148 Wilson, 2022, RNAAS, 6, 60 Wilson, 2023, RASTI, 2, 1",
+        "data_schema_link": null,
+        "data_type": [
+          "Value-Added Catalogs"
+        ],
+        "data_volume": "Size unknown -- it depends on the number of rows of each data release -- but there will be approximately 20 datasets, each of order 10 columns, that match the entire LSST Object table to a set of ~10 ancillary datasets, with the photometric likelihood portion of the software included and not included respectively.",
+        "final_report": null,
+        "generation_methods": "Datasets are generated by macauff",
+        "hosting_location": "The UK IDAC, but we hope other DACs may pick up the datasets in the future.",
+        "maintenance_notes": "Subject to effort, improvements will be made between DRs, and possible major bugs could be fixed and datasets re-released if expertise is available to find and solve the issue.",
+        "maintenance_plan": "Discrete future Data Releases (e.g. DR2)",
+        "submitted": true,
+        "support_channel": "At the moment the macauff (github.com/macauff/macauff) issues page is one possibly option, or to email `onoddil@pm.me <mailto:onoddil@pm.me>`__ for as long as I am the main developer of the macauff software.",
+        "tutorials_docs": null,
+        "uat_category": [
+          "Cosmology",
+          "Galactic and extragalactic astronomy",
+          "Interstellar medium",
+          "Observational astronomy",
+          "Stellar astronomy"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": "Software tested with CI as well as validated on a host of non-LSST cross-matches in development."
+      },
       "institute": "LSST:UK",
       "last_updated": "2026-11-17",
       "related": [
@@ -278,7 +358,15 @@
       ],
       "search_text": "science software development: cross-matching (associated dataset) probabilistic cross-match catalogues that link the full lsst object table to the vista, vphas, wise and spitzer surveys and other ancillary datasets. they are made with the macauff software, which is built for the very high number of sources per seeing disc at lsst depth. about 20 datasets are planned per data release, each produced with and without macauff's photometric-likelihood step. they will be hosted at the uk idac. lsst transients and variable stars science collaboration value-added catalogs optical nir ir cosmology galactic and extragalactic astronomy interstellar medium observational astronomy stellar astronomy",
       "status": "available",
-      "title": "Science Software development: Cross-matching (associated dataset)"
+      "title": "Science Software development: Cross-matching (associated dataset)",
+      "title_rst": "Science Software development\\: Cross-matching (associated dataset)",
+      "uat_categories_rst": [
+        "Cosmology",
+        "Galactic and extragalactic astronomy",
+        "Interstellar medium",
+        "Observational astronomy",
+        "Stellar astronomy"
+      ]
     },
     {
       "anchor": "ds-cid-ukd-ukd-s5",
@@ -297,6 +385,10 @@
           "NIR"
         ]
       },
+      "data_types_rst": [
+        "Value-Added Catalogs",
+        "Imaging / Cutouts"
+      ],
       "display_country": "United Kingdom",
       "filters": {
         "dt": [
@@ -345,6 +437,35 @@
         "uat_concepts": "Astronomy software (1855), Astronomy data reduction (1861), Astronomy image processing (2306), Multi-color photometry (1077), Near infrared astronomy (1093)",
         "validation_limitations": "Quality assurance included checks of image and catalogue completeness, astrometric comparison with Gaia DR3, and photometric comparison with the public VIDEO catalogue. The validation examined positional and photometric residuals, magnitude distributions, colour–colour behaviour, bright-source performance, patch-level completeness, and band-specific quality flags. Known limitations include non-uniform optical and near-infrared coverage and missing forced-photometry products in five patch units. Users should therefore apply quality flags and magnitude-error selections separately for each band. The QA and diagnostic notebooks are available at: https://github.com/lsst-uk/lsst-ir-fusion/tree/master/dmu5/dmu5_DP1/diagnostics"
       },
+      "form_rst": {
+        "access_mechanisms": [
+          "Rubin Science Platform (RSP) Integration"
+        ],
+        "access_url": "`https://rsp.lsst.ac.uk/ <https://rsp.lsst.ac.uk/>`__",
+        "authentication": "UK RSP authentication",
+        "citation": "Users are requested to acknowledge the LSST–VISTA Fusion Pipeline developed as part of the LSST\\:UK in-kind contribution. Publications using these data should cite the forthcoming LSST–VISTA Fusion Pipeline paper (Saremi et al. in prep).",
+        "data_schema_link": "The DP1 ECDFS LSST–VISTA dataset available through the UK Rubin Science Platform includes ComCam optical and VIRCAM near-infrared deepCoadd\\_calexp images, measured-source catalogues (deepCoadd\\_meas), forced-photometry catalogues (deepCoadd\\_forced\\_src), and a merged multi-band catalogue. The image and catalogue products follow the Rubin Butler data model, with dataset type, band, tract, patch, calibration, WCS, mask, variance, and associated metadata available through the Butler repository. The final merged catalogue contains 87 columns, with column descriptions and units provided alongside the catalogue documentation. The column names, and data types, descriptions for the final merged DP1 ECDFS LSST–VISTA catalogue are documented at\\: `https://github.com/lsst-uk/lsst-ir-fusion/blob/master/dmu5/dmu5_DP1/columns_descriptions.csv <https://github.com/lsst-uk/lsst-ir-fusion/blob/master/dmu5/dmu5_DP1/columns_descriptions.csv>`__",
+        "data_type": [
+          "Value-Added Catalogs",
+          "Imaging / Cutouts"
+        ],
+        "data_volume": "The final merged DP1 ECDFS catalogue contains approximately 1.38 million catalogue sources (1,380,173 rows). The total storage volume, including the ComCam and VIRCAM coadd images, Butler catalogues, and merged catalogue, has not yet been quantified and will be confirmed from the UK RSP/UK DAC storage system.",
+        "final_report": "N/A",
+        "generation_methods": "The dataset was generated using the LSST–VISTA Fusion Pipeline, together with the VIRCAM instrument package obs\\_vista. VISTA/VIRCAM data were ingested into a Rubin Gen3 Butler repository, calibrated and aligned with the Rubin skymap, and processed to produce optical and near-infrared coadd images, measured-source catalogues, forced-photometry catalogues, and a merged multi-band catalogue. Both lsst-ir-fusion and obs\\_vista are part of the LSST\\:UK in-kind contribution. Contribution ID\\: UKD-UKD-S5",
+        "hosting_location": "The dataset resides within the UK Independent Data Access Centre (UK IDAC/UK DAC) and is accessible through the UK Rubin Science Platform.",
+        "maintenance_notes": "The DP1 ECDFS dataset will be retained as a versioned validation release. Further releases are planned as new Rubin data products, Science Pipelines versions, and overlapping VISTA datasets become available. Planned work includes processing additional DP2/EDP2 fields, updating photometric and astrometric calibration, extending quality-assurance tests, improving the data dictionary and user documentation, and publishing updated catalogues and Butler collections through versioned releases.",
+        "maintenance_plan": "Discrete future Data Releases (e.g. DR2)",
+        "submitted": true,
+        "support_channel": "Questions can primarily be directed to the project contacts by email at [\\ `M.Banerji-Wright@soton.ac.uk <mailto:M.Banerji-Wright@soton.ac.uk>`__ and `E.Saremi@soton.ac.uk <mailto:E.Saremi@soton.ac.uk>`__\\ ]. The Rubin Community Forum may also be used as a secondary channel for questions, discussion, and feedback from the wider Rubin community.",
+        "tutorials_docs": "Jupyter tutorials demonstrating how to access, display, and interact with the DP1 ComCam–VISTA data products through the UK Rubin Science Platform are available at\\: `https://github.com/lsst-uk/rsp-uk-notebooks/tree/main/ComCam_VISTA_Tutorials <https://github.com/lsst-uk/rsp-uk-notebooks/tree/main/ComCam_VISTA_Tutorials>`__",
+        "uat_category": [
+          "Galactic and extragalactic astronomy",
+          "Interdisciplinary astronomy",
+          "Observational astronomy"
+        ],
+        "uat_concepts": "Astronomy software (1855), Astronomy data reduction (1861), Astronomy image processing (2306), Multi-color photometry (1077), Near infrared astronomy (1093)",
+        "validation_limitations": "Quality assurance included checks of image and catalogue completeness, astrometric comparison with Gaia DR3, and photometric comparison with the public VIDEO catalogue. The validation examined positional and photometric residuals, magnitude distributions, colour–colour behaviour, bright-source performance, patch-level completeness, and band-specific quality flags. Known limitations include non-uniform optical and near-infrared coverage and missing forced-photometry products in five patch units. Users should therefore apply quality flags and magnitude-error selections separately for each band. The QA and diagnostic notebooks are available at\\: `https://github.com/lsst-uk/lsst-ir-fusion/tree/master/dmu5/dmu5_DP1/diagnostics <https://github.com/lsst-uk/lsst-ir-fusion/tree/master/dmu5/dmu5_DP1/diagnostics>`__"
+      },
       "institute": "LSST:UK",
       "last_updated": "2026-07-29",
       "related": [
@@ -361,7 +482,13 @@
       ],
       "search_text": "science software development: near infrared data fusion lsst:uk will provide joint lsst+vista near infra-red catalogues produced using the lsst stack and access to vista survey images as a dataset contribution, as well as an implementation of the lsst stack pipeline reconfigured to jointly process lsst pixels with external survey pixels. noirlab csdc value-added catalogs imaging / cutouts optical nir galactic and extragalactic astronomy interdisciplinary astronomy observational astronomy",
       "status": "available",
-      "title": "Science Software development: Near infrared data fusion"
+      "title": "Science Software development: Near infrared data fusion",
+      "title_rst": "Science Software development\\: Near infrared data fusion",
+      "uat_categories_rst": [
+        "Galactic and extragalactic astronomy",
+        "Interdisciplinary astronomy",
+        "Observational astronomy"
+      ]
     },
     {
       "anchor": "ds-cid-ita-ina-s29",
@@ -376,6 +503,12 @@
           "Optical"
         ]
       },
+      "data_types_rst": [
+        "Value-Added Catalogs",
+        "Time-Series / Lightcurves",
+        "Imaging / Cutouts",
+        "Diagnostic plots and recipes to personalise the extracted data"
+      ],
       "display_country": "Italy",
       "filters": {
         "dt": [
@@ -433,12 +566,55 @@
         "validation_limitations": "Sungle epoch catalogs reach r~23.5 mag. Single-epoch catalogs are cross-calibrated to a specific epoch requiring an average rms<0.05 mag for sources between r=16-21. Cross-calibration with LSST DP1/DP2 is under way. Limitations are mostly in the non-homogeneous area coverage due to past archival data and large temporal gaps. All this is shown clearly at: https://sites.google.com/view/timedomes/data?authuser=0",
         "version": "Data Release 2"
       },
+      "form_rst": {
+        "access_mechanisms": [
+          "Direct File Download (HTTP/FTP)",
+          "The access through the Ad-Hoc data center require to obtain VPN access first as explained at the provided link"
+        ],
+        "access_url": "`https://sites.google.com/view/timedomes/data-releases?authuser=0 <https://sites.google.com/view/timedomes/data-releases?authuser=0>`__",
+        "authentication": "Requires specific institutional or IDAC Login",
+        "citation": "\"This work made use of the data provided by the TIMEDOMES project, an Italian in-kind contribution to the LSST community.\" A series of papers presenting the project are in preparation. For the time being users can cite the works n. 1 and 5 in the publication list for Cosmos and CDFS data respectively, in addition to any other that is relevant to their specific project. The publication list can be found here\\: `https://sites.google.com/view/timedomes/publications?authuser=0 <https://sites.google.com/view/timedomes/publications?authuser=0>`__",
+        "contribution_summary": "The TIMEDOMES project aims at producing a legacy dataset of images, catalogs and lightcurves over 4 of the LSST Deep Drilling Fields (COSMOS, CDF-S, XMM-LSS, ELAIS-S1) using the VST telescope, doubling the temporal baseline that will be covered by the Vera Rubin observatory over the next decade and down to similar single-epoch depths in at least 2 bands. The team started to collect and homogenise all archival VST observations; in parallel it obtained GO and GTO VST time to target pre-exhisting (COSMOS, CDF-S) and new (ELAIS-S1, XMM-LSS) DDFs. This effort benefitted from time allocated within other ongoing surveys (e.g. VEGAS, VSTxSKA), as well as on dedicated time allocated by INAF once VST became an entirely italian facility (late 2022). TIMEDOMES aims at\\: 1) anticipating the performance expected by the future LSST survey, extending the VST monitoring campaign to the same ﬁnal temporal baseline, in some of the regions of the sky with the best multiwavelength ancillary coverage; 2) studying the eﬀectiveness of AGN variability selection, in order to verify what fraction of X-ray/IR/spectroscopically selected AGN will be discovered by LSST, and compute the corresponding selection corrections; 3) improving the identiﬁcation of low-luminosity and Type-2 AGN, which are aﬀected by a lower selection eﬃciency, and understand if this is due to intrinsic properties of these source and if it can be improved by longer baselines and the use of Machine Learning methods; 4) better probing the faint end of the AGN LF (r>22 mag) where the lower contrast of the AGN w.r.t. the host-galaxy requires the larger variability expected on longer timescales for a robust detection; 5) identifying rare/peculiar AGN candidates that are not selected by complementary methods and study their properties through archival data and dedicated follow-ups; studying the much-debated link between variability and intrinsic AGN properties (BH mass, accretion rate) which requires long baselines to be properly measured. A number of additional science cases can be envisioned ranging from cosmological studies with the deep stacks to the detection of all sort of transient and variable sources other than AGN.",
+        "data_schema_link": "`https://docs.google.com/document/d/1X4idB7uv9xptCg6Q9f3XUla0dWfakTo9qh3YJxCZbtE/edit?usp=sharing <https://docs.google.com/document/d/1X4idB7uv9xptCg6Q9f3XUla0dWfakTo9qh3YJxCZbtE/edit?usp=sharing>`__",
+        "data_type": [
+          "Value-Added Catalogs",
+          "Time-Series / Lightcurves",
+          "Imaging / Cutouts",
+          "Diagnostic plots and recipes to personalise the extracted data"
+        ],
+        "data_volume": "550 GB",
+        "final_report": "N/A",
+        "generation_methods": "The data are reduced through the AstroWise pipeline for VST data reduction. Catalogs are produced through SExtractor, while masks lightcurves and diagnostic plots are produced through dedicated IDL/python software developed in-house. All information are at\\: `https://sites.google.com/view/timedomes/data?authuser=0 <https://sites.google.com/view/timedomes/data?authuser=0>`__",
+        "hosting_location": "University of Naples Ad-Hoc data center. A second copy on personal NAS for small data retrieval needs.",
+        "maintenance_notes": "DR2\\: has been released in March 2026. It contains reduced images acquired over the first 11 years (2011-2022) of the Cosmos and CDF-S fields. It also contains masks and source catalogs for the all Cosmos observations of the first 3 years (2011-2013) as well as lightcurves (README). DR3\\: to be released in summer 2026, will extend the Cosmos data products and lightcurves to the first 11 years (2011-2022), as well as include masks, catalogs and lightcurves for the CDF-S fields up to 2016. DR4\\: planned for the end of 2026, will extend the data release to the new TIMEDOMES data including ELAIS-S1 and XMM-LSS. DR5\\: planned for the first half of 2027 will release the full dataset, catalogs and lightcurves of all fields.",
+        "maintenance_plan": "Discrete future Data Releases (e.g. DR2)",
+        "submitted": true,
+        "support_channel": "Email `maurizio.paolillo@unina.it <mailto:maurizio.paolillo@unina.it>`__ or tag M.Paolillo on Community.lsst.org or SLAC channels.",
+        "target_audience": "Specific Science Collaboration (e.g., DESC, TVS, SMWLV)",
+        "tutorials_docs": "Jupiter Notbooks for DP1 cross-calibration and light curve extraction are being developed, although these were not part of the agreed data product.",
+        "uat_category": [
+          "Cosmology",
+          "Galactic and extragalactic astronomy",
+          "High energy astrophysics",
+          "Observational astronomy"
+        ],
+        "uat_concepts": "Active galaxies (17), Quasar (1319), Light curves (918), Galaxy photometry (611), Ground telescopes (687)",
+        "validation_limitations": "Sungle epoch catalogs reach r~23.5 mag. Single-epoch catalogs are cross-calibrated to a specific epoch requiring an average rms<0.05 mag for sources between r=16-21. Cross-calibration with LSST DP1/DP2 is under way. Limitations are mostly in the non-homogeneous area coverage due to past archival data and large temporal gaps. All this is shown clearly at\\: `https://sites.google.com/view/timedomes/data?authuser=0 <https://sites.google.com/view/timedomes/data?authuser=0>`__",
+        "version": "Data Release 2"
+      },
       "institute": "INAF",
       "last_updated": "2026-07-28",
       "related": [],
       "search_text": "toward next-generation time-domain surveys (timedomes): vst monitoring of the lsst deep drilling fields we propose to use 170 hours/year of vst time to execute a precursor survey with vst, to complement and extend in time the lsst dataset on 4 ddf, and to combine these observations with all archival data to deliver reduced images, catalogs and lightcurves lasting up to >10 years to the us/chilean communities. lsst agn science collaboration value-added catalogs time-series / lightcurves imaging / cutouts diagnostic plots and recipes to personalise the extracted data optical cosmology galactic and extragalactic astronomy high energy astrophysics observational astronomy",
       "status": "available",
-      "title": "Toward next-generation time-domain surveys (TIMEDOMES): VST monitoring of the LSST Deep Drilling Fields"
+      "title": "Toward next-generation time-domain surveys (TIMEDOMES): VST monitoring of the LSST Deep Drilling Fields",
+      "title_rst": "Toward next-generation time-domain surveys (TIMEDOMES)\\: VST monitoring of the LSST Deep Drilling Fields",
+      "uat_categories_rst": [
+        "Cosmology",
+        "Galactic and extragalactic astronomy",
+        "High energy astrophysics",
+        "Observational astronomy"
+      ]
     },
     {
       "anchor": "ds-cid-swe-stk-s4",
@@ -453,6 +629,10 @@
           "Optical"
         ]
       },
+      "data_types_rst": [
+        "Time-Series / Lightcurves",
+        "Spectra"
+      ],
       "display_country": "Sweden",
       "filters": {
         "dt": [
@@ -502,12 +682,49 @@
         "validation_limitations": "1% sensor issue in some of the CCDs being fixed in next release, DR2.5",
         "version": "ZTF DR2"
       },
+      "form_rst": {
+        "access_mechanisms": [
+          "Direct File Download (HTTP/FTP)",
+          "API"
+        ],
+        "access_url": "`http://ztfcosmo.in2p3.fr/ <http://ztfcosmo.in2p3.fr/>`__ data also accessible through WiseRep",
+        "authentication": "Open Access (Publicly available)",
+        "citation": "`https://ui.adsabs.harvard.edu/abs/2025A%26A...694A...1R/abstract <https://ui.adsabs.harvard.edu/abs/2025A%26A...694A...1R/abstract>`__",
+        "contribution_summary": "Cosmology grade sample of z<0.1 Type Ia supernova lighcturves and spectra provide the necessary low-redshift sample to anchor the LSST SNIa Hubble diagram in order to study the equation of state of dark energy.",
+        "data_schema_link": "`https://ui.adsabs.harvard.edu/abs/2025A%26A...694A...1R/abstract <https://ui.adsabs.harvard.edu/abs/2025A%26A...694A...1R/abstract>`__",
+        "data_type": [
+          "Time-Series / Lightcurves",
+          "Spectra"
+        ],
+        "data_volume": "The DR2 sample contains 3,628 spectroscopically confirmed SNe Ia (with 2,667 meeting standard cosmology cuts) gathered by the Zwicky Transient Facility between March 2018 and December 2020. The catalogs are about 250 Mb.",
+        "final_report": "The final delivery was reported in the annual report for 2025.",
+        "generation_methods": "The overview paper links above provide all the required documentation.",
+        "hosting_location": "IN2P3 server",
+        "maintenance_notes": "DR2.5 will resolve photometry issues at the 1% level in DR2, and DR3 wil add data through 2025, reaching 10000 SNIa.",
+        "maintenance_plan": "Discrete future Data Releases (e.g. DR2)",
+        "submitted": true,
+        "support_channel": "`https://github.com/ZwickyTransientFacility/ztfcosmo <https://github.com/ZwickyTransientFacility/ztfcosmo>`__",
+        "target_audience": "Specific Science Collaboration (e.g., DESC, TVS, SMWLV)",
+        "tutorials_docs": "`https://github.com/ZwickyTransientFacility/ztfcosmo <https://github.com/ZwickyTransientFacility/ztfcosmo>`__",
+        "uat_category": [
+          "Cosmology",
+          "Galactic and extragalactic astronomy"
+        ],
+        "uat_concepts": "Type Ia supernovae (1778), Cosmological constant experiments (334), Multi-color photometry (1077), spectroscopy (1558)",
+        "validation_limitations": "1% sensor issue in some of the CCDs being fixed in next release, DR2.5",
+        "version": "ZTF DR2"
+      },
       "institute": "Stockholm University",
       "last_updated": "2026-07-28",
       "related": [],
       "search_text": "supernova lightcurves and low-resolution spectra for full-sky low-redshift cosmography complementing lsst su will provide online data file access (anticipated to be hosted at noirlab) whereby it is possible for lsst users to download the photometry and spectroscopy tables for each ztf/ztf-ii sn (or the entire set at once), as well as the ancillary information about the host galaxy environment. we will provide machine readable files, including standard formats used by lightcurve fitters (salt2, snoopy) and fits tables. desc time-series / lightcurves spectra optical cosmology galactic and extragalactic astronomy",
       "status": "available",
-      "title": "Supernova Lightcurves and low-resolution spectra for Full-sky Low-redshift Cosmography Complementing LSST"
+      "title": "Supernova Lightcurves and low-resolution spectra for Full-sky Low-redshift Cosmography Complementing LSST",
+      "title_rst": "Supernova Lightcurves and low-resolution spectra for Full-sky Low-redshift Cosmography Complementing LSST",
+      "uat_categories_rst": [
+        "Cosmology",
+        "Galactic and extragalactic astronomy"
+      ]
     },
     {
       "anchor": "ds-cid-sza-saa-s2",
@@ -525,6 +742,10 @@
           "Radio"
         ]
       },
+      "data_types_rst": [
+        "Imaging / Cutouts",
+        "Value-Added Catalogs"
+      ],
       "display_country": "South Africa",
       "filters": {
         "dt": [
@@ -569,6 +790,34 @@
         "validation_limitations": null,
         "version": null
       },
+      "form_rst": {
+        "access_mechanisms": [],
+        "access_url": null,
+        "authentication": null,
+        "citation": null,
+        "contribution_summary": null,
+        "data_schema_link": null,
+        "data_type": [
+          "Imaging / Cutouts",
+          "Value-Added Catalogs"
+        ],
+        "data_volume": null,
+        "final_report": null,
+        "generation_methods": null,
+        "hosting_location": null,
+        "maintenance_notes": null,
+        "maintenance_plan": null,
+        "submitted": false,
+        "support_channel": null,
+        "target_audience": null,
+        "tutorials_docs": null,
+        "uat_category": [
+          "Galactic and extragalactic astronomy"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": null,
+        "version": null
+      },
       "institute": "South African Astronomical Observatory (SAA)",
       "last_updated": "2026-07-22",
       "related": [
@@ -585,7 +834,11 @@
       ],
       "search_text": "meerkat high-level data products and services for lsst south africa will produce reduced high-level data products (images and catalogs) and services for meerkat data, as endorsed by the galaxies science collaboration, integrated into the rubin science platform. galaxies science collaboration imaging / cutouts value-added catalogs radio galactic and extragalactic astronomy",
       "status": "not_yet_delivered",
-      "title": "MeerKAT high-level data products and services for LSST"
+      "title": "MeerKAT high-level data products and services for LSST",
+      "title_rst": "MeerKAT high-level data products and services for LSST",
+      "uat_categories_rst": [
+        "Galactic and extragalactic astronomy"
+      ]
     },
     {
       "anchor": "ds-cid-ukd-ukd-s10",
@@ -603,6 +856,9 @@
           "Optical"
         ]
       },
+      "data_types_rst": [
+        "Spectra"
+      ],
       "display_country": "United Kingdom",
       "filters": {
         "dt": [
@@ -645,6 +901,33 @@
         "validation_limitations": null,
         "version": null
       },
+      "form_rst": {
+        "access_mechanisms": [],
+        "access_url": null,
+        "authentication": null,
+        "citation": null,
+        "contribution_summary": null,
+        "data_schema_link": null,
+        "data_type": [
+          "Spectra"
+        ],
+        "data_volume": null,
+        "final_report": null,
+        "generation_methods": null,
+        "hosting_location": null,
+        "maintenance_notes": null,
+        "maintenance_plan": null,
+        "submitted": false,
+        "support_channel": null,
+        "target_audience": null,
+        "tutorials_docs": null,
+        "uat_category": [
+          "Cosmology"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": null,
+        "version": null
+      },
       "institute": "LSST:UK",
       "last_updated": "2026-07-22",
       "related": [
@@ -661,7 +944,11 @@
       ],
       "search_text": "science software development: spectroscopic classification of transients and 4most spectra to provide non-directable software development effort to the lsst desc for transient spectroscopic follow-up, developing software to ensure successful scheduling and observation of transients and their host galaxies by 4most, and the return of the transient types and redshifts to the collaboration (through the lasair broker, within 24hrs) and the final calibrated spectra as contributed data sets on an annual basis. desc spectra optical cosmology",
       "status": "not_yet_delivered",
-      "title": "Science Software development: spectroscopic classification of transients and 4MOST spectra"
+      "title": "Science Software development: spectroscopic classification of transients and 4MOST spectra",
+      "title_rst": "Science Software development\\: spectroscopic classification of transients and 4MOST spectra",
+      "uat_categories_rst": [
+        "Cosmology"
+      ]
     },
     {
       "anchor": "ds-cid-ger-mpe-s3",
@@ -677,6 +964,9 @@
           "Optical"
         ]
       },
+      "data_types_rst": [
+        "Value-Added Catalogs"
+      ],
       "display_country": "Germany",
       "filters": {
         "dt": [
@@ -720,12 +1010,43 @@
         "validation_limitations": null,
         "version": null
       },
+      "form_rst": {
+        "access_mechanisms": [],
+        "access_url": null,
+        "authentication": null,
+        "citation": null,
+        "contribution_summary": null,
+        "data_schema_link": null,
+        "data_type": [
+          "Value-Added Catalogs"
+        ],
+        "data_volume": null,
+        "final_report": null,
+        "generation_methods": null,
+        "hosting_location": null,
+        "maintenance_notes": null,
+        "maintenance_plan": null,
+        "submitted": false,
+        "support_channel": null,
+        "target_audience": null,
+        "tutorials_docs": null,
+        "uat_category": [
+          "High energy astrophysics"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": null,
+        "version": null
+      },
       "institute": "MPE",
       "last_updated": "2026-07-15",
       "related": [],
       "search_text": "the lsst sources detected by erosita mpe will generate and curate erosita-lsst value-added catalogs for the agn that the lsst collaboration will identify, using public erosita data that mpe itself is responsible for. lsst agn science collaboration value-added catalogs x-ray optical high energy astrophysics",
       "status": "not_yet_delivered",
-      "title": "The LSST sources detected by eROSITA"
+      "title": "The LSST sources detected by eROSITA",
+      "title_rst": "The LSST sources detected by eROSITA",
+      "uat_categories_rst": [
+        "High energy astrophysics"
+      ]
     },
     {
       "anchor": "ds-cid-isr-ust-s2",
@@ -740,6 +1061,9 @@
           "UV"
         ]
       },
+      "data_types_rst": [
+        "Imaging / Cutouts"
+      ],
       "display_country": "Israel",
       "filters": {
         "dt": [
@@ -782,12 +1106,43 @@
         "validation_limitations": null,
         "version": null
       },
+      "form_rst": {
+        "access_mechanisms": [],
+        "access_url": null,
+        "authentication": null,
+        "citation": null,
+        "contribution_summary": null,
+        "data_schema_link": null,
+        "data_type": [
+          "Imaging / Cutouts"
+        ],
+        "data_volume": null,
+        "final_report": null,
+        "generation_methods": null,
+        "hosting_location": null,
+        "maintenance_notes": null,
+        "maintenance_plan": null,
+        "submitted": false,
+        "support_channel": null,
+        "target_audience": null,
+        "tutorials_docs": null,
+        "uat_category": [
+          "Observational astronomy"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": null,
+        "version": null
+      },
       "institute": "UST",
       "last_updated": "2026-07-15",
       "related": [],
       "search_text": "ultrasat all-sky uv maps rubin community will have access to the ultrasat all-sky map produced in the first six-months of operation for at least 12 months prior to the public data release. noirlab csdc imaging / cutouts uv observational astronomy",
       "status": "not_yet_delivered",
-      "title": "ULTRASAT all-sky UV maps"
+      "title": "ULTRASAT all-sky UV maps",
+      "title_rst": "ULTRASAT all-sky UV maps",
+      "uat_categories_rst": [
+        "Observational astronomy"
+      ]
     },
     {
       "anchor": "ds-cid-ita-ina-s16",
@@ -803,6 +1158,10 @@
           "NIR"
         ]
       },
+      "data_types_rst": [
+        "Spectra",
+        "Machine Learning Training Sets"
+      ],
       "display_country": "Italy",
       "filters": {
         "dt": [
@@ -848,12 +1207,44 @@
         "validation_limitations": null,
         "version": null
       },
+      "form_rst": {
+        "access_mechanisms": [],
+        "access_url": null,
+        "authentication": null,
+        "citation": null,
+        "contribution_summary": null,
+        "data_schema_link": null,
+        "data_type": [
+          "Spectra",
+          "Machine Learning Training Sets"
+        ],
+        "data_volume": null,
+        "final_report": null,
+        "generation_methods": null,
+        "hosting_location": null,
+        "maintenance_notes": null,
+        "maintenance_plan": null,
+        "submitted": false,
+        "support_channel": null,
+        "target_audience": null,
+        "tutorials_docs": null,
+        "uat_category": [
+          "Observational astronomy"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": null,
+        "version": null
+      },
       "institute": "INAF",
       "last_updated": "2026-07-15",
       "related": [],
       "search_text": "the son of x-shooter contribution to rubin: 2,000 spectra for machine learning light curve classification inaf will deliver 2,000 spectra obtained with soxs from lsst targets. deliverables are the entire data acquired for the targets, including 1-d extracted spectra and spectral classification. tvs spectra machine learning training sets optical nir observational astronomy",
       "status": "not_yet_delivered",
-      "title": "The Son of X-Shooter contribution to Rubin: 2,000 spectra for Machine Learning light curve classification"
+      "title": "The Son of X-Shooter contribution to Rubin: 2,000 spectra for Machine Learning light curve classification",
+      "title_rst": "The Son of X-Shooter contribution to Rubin\\: 2,000 spectra for Machine Learning light curve classification",
+      "uat_categories_rst": [
+        "Observational astronomy"
+      ]
     },
     {
       "anchor": "ds-cid-ita-ina-s17",
@@ -868,6 +1259,10 @@
           "Optical"
         ]
       },
+      "data_types_rst": [
+        "Spectra",
+        "Imaging / Cutouts"
+      ],
       "display_country": "Italy",
       "filters": {
         "dt": [
@@ -912,12 +1307,44 @@
         "validation_limitations": null,
         "version": null
       },
+      "form_rst": {
+        "access_mechanisms": [],
+        "access_url": null,
+        "authentication": null,
+        "citation": null,
+        "contribution_summary": null,
+        "data_schema_link": null,
+        "data_type": [
+          "Spectra",
+          "Imaging / Cutouts"
+        ],
+        "data_volume": null,
+        "final_report": null,
+        "generation_methods": null,
+        "hosting_location": null,
+        "maintenance_notes": null,
+        "maintenance_plan": null,
+        "submitted": false,
+        "support_channel": null,
+        "target_audience": null,
+        "tutorials_docs": null,
+        "uat_category": [
+          "Galactic and extragalactic astronomy"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": null,
+        "version": null
+      },
       "institute": "INAF",
       "last_updated": "2026-07-15",
       "related": [],
       "search_text": "a cluster spectroscopy hub for galaxy cluster science with lsst we propose to share a vast spectroscopic database on galaxy clusters, complemented with physical metadata and other imaging (ground-based and hst) data-products, with the lsst community, effectively creating a cluster spectroscopy hub for the exploitation of lsst data for a range of cluster science cases. noirlab csdc spectra imaging / cutouts optical galactic and extragalactic astronomy",
       "status": "not_yet_delivered",
-      "title": "A Cluster Spectroscopy Hub for galaxy cluster science with LSST"
+      "title": "A Cluster Spectroscopy Hub for galaxy cluster science with LSST",
+      "title_rst": "A Cluster Spectroscopy Hub for galaxy cluster science with LSST",
+      "uat_categories_rst": [
+        "Galactic and extragalactic astronomy"
+      ]
     },
     {
       "anchor": "ds-cid-ita-ina-s27",
@@ -932,6 +1359,10 @@
           "Optical"
         ]
       },
+      "data_types_rst": [
+        "Time-Series / Lightcurves",
+        "Imaging / Cutouts"
+      ],
       "display_country": "Italy",
       "filters": {
         "dt": [
@@ -949,6 +1380,34 @@
         ]
       },
       "form_data": {
+        "access_mechanisms": [],
+        "access_url": null,
+        "authentication": null,
+        "citation": null,
+        "contribution_summary": null,
+        "data_schema_link": null,
+        "data_type": [
+          "Time-Series / Lightcurves",
+          "Imaging / Cutouts"
+        ],
+        "data_volume": null,
+        "final_report": null,
+        "generation_methods": null,
+        "hosting_location": null,
+        "maintenance_notes": null,
+        "maintenance_plan": null,
+        "submitted": false,
+        "support_channel": null,
+        "target_audience": null,
+        "tutorials_docs": null,
+        "uat_category": [
+          "Cosmology"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": null,
+        "version": null
+      },
+      "form_rst": {
         "access_mechanisms": [],
         "access_url": null,
         "authentication": null,
@@ -981,7 +1440,11 @@
       "related": [],
       "search_text": "a vst survey to support the legacy survey of space and time we propose to use 80 nights/year of vst time from 2026 until 2032 (with a possible extension to 2036) to execute a support survey with vst, to complement the lsst dataset improving the light curve sampling of transient and variable sources, and to deliver the data to the us/chilean communities before they are made public. desc time-series / lightcurves imaging / cutouts optical cosmology",
       "status": "not_yet_delivered",
-      "title": "A VST survey to support the Legacy Survey of Space and Time"
+      "title": "A VST survey to support the Legacy Survey of Space and Time",
+      "title_rst": "A VST survey to support the Legacy Survey of Space and Time",
+      "uat_categories_rst": [
+        "Cosmology"
+      ]
     },
     {
       "anchor": "ds-cid-ita-ina-s28",
@@ -996,6 +1459,10 @@
           "Optical"
         ]
       },
+      "data_types_rst": [
+        "Time-Series / Lightcurves",
+        "Imaging / Cutouts"
+      ],
       "display_country": "Italy",
       "filters": {
         "dt": [
@@ -1040,12 +1507,44 @@
         "validation_limitations": null,
         "version": null
       },
+      "form_rst": {
+        "access_mechanisms": [],
+        "access_url": null,
+        "authentication": null,
+        "citation": null,
+        "contribution_summary": null,
+        "data_schema_link": null,
+        "data_type": [
+          "Time-Series / Lightcurves",
+          "Imaging / Cutouts"
+        ],
+        "data_volume": null,
+        "final_report": null,
+        "generation_methods": null,
+        "hosting_location": null,
+        "maintenance_notes": null,
+        "maintenance_plan": null,
+        "submitted": false,
+        "support_channel": null,
+        "target_audience": null,
+        "tutorials_docs": null,
+        "uat_category": [
+          "Cosmology"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": null,
+        "version": null
+      },
       "institute": "INAF",
       "last_updated": "2026-07-15",
       "related": [],
       "search_text": "exploiting the synergy between lsst and vst: the expansion rate and geometry of the universe measured through time delays of strongly lensed variable sources we propose to use 4620 hours (i.e., 577.5 nights) of vst time over 7 years to complement the lsst dataset improving the light curve sampling of transient and variable sources strongly lensed by galaxies and galaxy clusters, and to deliver the data to the us/chilean communities before they are made public. slsc time-series / lightcurves imaging / cutouts optical cosmology",
       "status": "not_yet_delivered",
-      "title": "Exploiting the synergy between LSST and VST: the expansion rate and geometry of the Universe measured through time delays of strongly lensed variable sources"
+      "title": "Exploiting the synergy between LSST and VST: the expansion rate and geometry of the Universe measured through time delays of strongly lensed variable sources",
+      "title_rst": "Exploiting the synergy between LSST and VST\\: the expansion rate and geometry of the Universe measured through time delays of strongly lensed variable sources",
+      "uat_categories_rst": [
+        "Cosmology"
+      ]
     },
     {
       "anchor": "ds-cid-jap-jpg-s10",
@@ -1061,6 +1560,9 @@
           "NIR"
         ]
       },
+      "data_types_rst": [
+        "Spectra"
+      ],
       "display_country": "Japan",
       "filters": {
         "dt": [
@@ -1104,12 +1606,43 @@
         "validation_limitations": null,
         "version": null
       },
+      "form_rst": {
+        "access_mechanisms": [],
+        "access_url": null,
+        "authentication": null,
+        "citation": null,
+        "contribution_summary": null,
+        "data_schema_link": null,
+        "data_type": [
+          "Spectra"
+        ],
+        "data_volume": null,
+        "final_report": null,
+        "generation_methods": null,
+        "hosting_location": null,
+        "maintenance_notes": null,
+        "maintenance_plan": null,
+        "submitted": false,
+        "support_channel": null,
+        "target_audience": null,
+        "tutorials_docs": null,
+        "uat_category": [
+          "Cosmology"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": null,
+        "version": null
+      },
       "institute": "Japan Participation Group (JPG)",
       "last_updated": "2026-07-15",
       "related": [],
       "search_text": "subaru pfs spectroscopic follow-up survey of lsst transients in deep drilling fields jpg will deliver the data products from the subaru pfs spectroscopic follow-up survey of lsst transients in drilling fields, to be ingested into kavli ipmu lite idac. desc spectra optical nir cosmology",
       "status": "not_yet_delivered",
-      "title": "Subaru PFS spectroscopic follow-up survey of LSST transients in deep drilling fields"
+      "title": "Subaru PFS spectroscopic follow-up survey of LSST transients in deep drilling fields",
+      "title_rst": "Subaru PFS spectroscopic follow-up survey of LSST transients in deep drilling fields",
+      "uat_categories_rst": [
+        "Cosmology"
+      ]
     },
     {
       "anchor": "ds-cid-jap-jpg-s11",
@@ -1125,6 +1658,10 @@
           "NIR"
         ]
       },
+      "data_types_rst": [
+        "Spectra",
+        "Machine Learning Training Sets"
+      ],
       "display_country": "Japan",
       "filters": {
         "dt": [
@@ -1143,6 +1680,34 @@
         ]
       },
       "form_data": {
+        "access_mechanisms": [],
+        "access_url": null,
+        "authentication": null,
+        "citation": null,
+        "contribution_summary": null,
+        "data_schema_link": null,
+        "data_type": [
+          "Spectra",
+          "Machine Learning Training Sets"
+        ],
+        "data_volume": null,
+        "final_report": null,
+        "generation_methods": null,
+        "hosting_location": null,
+        "maintenance_notes": null,
+        "maintenance_plan": null,
+        "submitted": false,
+        "support_channel": null,
+        "target_audience": null,
+        "tutorials_docs": null,
+        "uat_category": [
+          "Cosmology"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": null,
+        "version": null
+      },
+      "form_rst": {
         "access_mechanisms": [],
         "access_url": null,
         "authentication": null,
@@ -1175,7 +1740,11 @@
       "related": [],
       "search_text": "subaru pfs filler survey for lsst photo-z training dataset the activity offered by jpg would involve the development of a target selection algorithm in close collaboration with the rubin photo-z coordination group and/or desc, the observation and data analysis, the ingestion of the dataset into kavli ipmu lite idac with noirlab csdc, and finally the scientific application of the dataset to improve photo-z accuracy of lsst photometric redshifts. desc spectra machine learning training sets optical nir cosmology",
       "status": "not_yet_delivered",
-      "title": "Subaru PFS filler survey for LSST photo-z training dataset"
+      "title": "Subaru PFS filler survey for LSST photo-z training dataset",
+      "title_rst": "Subaru PFS filler survey for LSST photo-z training dataset",
+      "uat_categories_rst": [
+        "Cosmology"
+      ]
     },
     {
       "anchor": "ds-cid-jap-jpg-s12",
@@ -1191,6 +1760,10 @@
           "NIR"
         ]
       },
+      "data_types_rst": [
+        "Spectra",
+        "Machine Learning Training Sets"
+      ],
       "display_country": "Japan",
       "filters": {
         "dt": [
@@ -1236,12 +1809,44 @@
         "validation_limitations": null,
         "version": null
       },
+      "form_rst": {
+        "access_mechanisms": [],
+        "access_url": null,
+        "authentication": null,
+        "citation": null,
+        "contribution_summary": null,
+        "data_schema_link": null,
+        "data_type": [
+          "Spectra",
+          "Machine Learning Training Sets"
+        ],
+        "data_volume": null,
+        "final_report": null,
+        "generation_methods": null,
+        "hosting_location": null,
+        "maintenance_notes": null,
+        "maintenance_plan": null,
+        "submitted": false,
+        "support_channel": null,
+        "target_audience": null,
+        "tutorials_docs": null,
+        "uat_category": [
+          "Cosmology"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": null,
+        "version": null
+      },
       "institute": "Japan Participation Group (JPG)",
       "last_updated": "2026-07-15",
       "related": [],
       "search_text": "contribution to the lsst photo-z calibration with the pfs-ssp galaxy evolution dataset jpg will deliver the data products of pfs-ssp, based upon approval from the pfs-ssp team, to the lsst community for photo-z calibration and training datasets. desc spectra machine learning training sets optical nir cosmology",
       "status": "not_yet_delivered",
-      "title": "Contribution to the LSST photo-z calibration with the PFS-SSP galaxy evolution dataset"
+      "title": "Contribution to the LSST photo-z calibration with the PFS-SSP galaxy evolution dataset",
+      "title_rst": "Contribution to the LSST photo-z calibration with the PFS-SSP galaxy evolution dataset",
+      "uat_categories_rst": [
+        "Cosmology"
+      ]
     },
     {
       "anchor": "ds-cid-nzl-auk-s2",
@@ -1256,6 +1861,10 @@
           "Optical"
         ]
       },
+      "data_types_rst": [
+        "Time-Series / Lightcurves",
+        "Imaging / Cutouts"
+      ],
       "display_country": "New Zealand",
       "filters": {
         "dt": [
@@ -1300,12 +1909,44 @@
         "validation_limitations": null,
         "version": null
       },
+      "form_rst": {
+        "access_mechanisms": [],
+        "access_url": null,
+        "authentication": null,
+        "citation": null,
+        "contribution_summary": null,
+        "data_schema_link": null,
+        "data_type": [
+          "Time-Series / Lightcurves",
+          "Imaging / Cutouts"
+        ],
+        "data_volume": null,
+        "final_report": null,
+        "generation_methods": null,
+        "hosting_location": null,
+        "maintenance_notes": null,
+        "maintenance_plan": null,
+        "submitted": false,
+        "support_channel": null,
+        "target_audience": null,
+        "tutorials_docs": null,
+        "uat_category": [
+          "Galactic and extragalactic astronomy"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": null,
+        "version": null
+      },
       "institute": "Auckland",
       "last_updated": "2026-07-15",
       "related": [],
       "search_text": "the moa archive: two decades of galactic bulge and magellanic clouds photometry the moa archive will be ingested into a locally maintained server that will provide image cutouts at the start of the lsst survey and machine calibrated photometry 12 months after the beginning of the survey, giving high cadence coverage of the galactic bulge and magellanic clouds dating back to 2006. noirlab time-series / lightcurves imaging / cutouts optical galactic and extragalactic astronomy",
       "status": "not_yet_delivered",
-      "title": "The MOA Archive: two decades of Galactic Bulge and Magellanic Clouds photometry"
+      "title": "The MOA Archive: two decades of Galactic Bulge and Magellanic Clouds photometry",
+      "title_rst": "The MOA Archive\\: two decades of Galactic Bulge and Magellanic Clouds photometry",
+      "uat_categories_rst": [
+        "Galactic and extragalactic astronomy"
+      ]
     },
     {
       "anchor": "ds-cid-ukd-oxf-s7",
@@ -1320,6 +1961,10 @@
           "Radio"
         ]
       },
+      "data_types_rst": [
+        "Value-Added Catalogs",
+        "Imaging / Cutouts"
+      ],
       "display_country": "United Kingdom",
       "filters": {
         "dt": [
@@ -1364,12 +2009,44 @@
         "validation_limitations": null,
         "version": null
       },
+      "form_rst": {
+        "access_mechanisms": [],
+        "access_url": null,
+        "authentication": null,
+        "citation": null,
+        "contribution_summary": null,
+        "data_schema_link": null,
+        "data_type": [
+          "Value-Added Catalogs",
+          "Imaging / Cutouts"
+        ],
+        "data_volume": null,
+        "final_report": null,
+        "generation_methods": null,
+        "hosting_location": null,
+        "maintenance_notes": null,
+        "maintenance_plan": null,
+        "submitted": false,
+        "support_channel": null,
+        "target_audience": null,
+        "tutorials_docs": null,
+        "uat_category": [
+          "Galactic and extragalactic astronomy"
+        ],
+        "uat_concepts": null,
+        "validation_limitations": null,
+        "version": null
+      },
       "institute": "University of Oxford",
       "last_updated": "2026-07-15",
       "related": [],
       "search_text": "lsst-matched mightee data the activity offered by oxford would involve installation of the mightee survey data at the uk dac, and subsequently, joint work with the lsst science collaborations in training photo-z (based on hi data and the incorporation of radio continuum and polarisation data) as well as user support for the lsst science community to facilitate the use of the survey data. noirlab csdc value-added catalogs imaging / cutouts radio galactic and extragalactic astronomy",
       "status": "not_yet_delivered",
-      "title": "LSST-matched MIGHTEE data"
+      "title": "LSST-matched MIGHTEE data",
+      "title_rst": "LSST-matched MIGHTEE data",
+      "uat_categories_rst": [
+        "Galactic and extragalactic astronomy"
+      ]
     }
   ],
   "highlights": [],
