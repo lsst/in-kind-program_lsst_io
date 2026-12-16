@@ -80,6 +80,7 @@ Developer Profiles
 Some of the developers in the general pool have provided a short profile.
 
 
+
 Arnau Belmonte
 --------------
 
@@ -125,6 +126,16 @@ Hungary (HUN-KON-S1)
 I have been a member of the extragalactic research group for 2 years at the Eötvös University, Budapest, Hungary and am currently a senior research fellow.
 My primary interest is dynamical astronomy on different scales from solar system to exoplanets and galactic dynamics. I also work on the morphological characterization of well-resolved spiral galaxies.
 My preferred languages for work are C and python, but sometimes I also use MATLAB. I have also recently started coding in CUDA C, and I use machine learning method 'reservoir computing' for signal processing.
+
+
+Balázs Pinczel
+--------------
+
+Hungary (HUN-KON-S1)
+
+I am an astrophysics graduate student at Eötvös University in Budapest, Hungary, with a background in software engineering.
+My PhD research focuses on the morphological analysis of spiral galaxies.
+My technical expertise includes C/C++, Python, Java, software debugging and testing, algorithm development, image processing, Docker and containerization, SQL and NoSQL databases, data management and modeling, and Git.
 
 
 Carolina Villalón
