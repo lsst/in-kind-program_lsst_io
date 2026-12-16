@@ -122,9 +122,9 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
 
           {% if item.approx_start %}**Start (approx.):** {{ item.approx_start }}{% endif %}
 
-          {% if item.software_links %}**Links:** {% for link in item.software_links %}`{{ link.label }} <{{ link.url }}>`__{{ ", " if not loop.last else "" }}{% endfor %}{% endif %}
+          {% if item.software_links %}**Links:** {% for link in item.software_links %}{{ link.rst }}{{ ", " if not loop.last else "" }}{% endfor %}{% endif %}
 
-          {% if item.documentation_links %}**Documentation:** {% for link in item.documentation_links %}`{{ link.label }} <{{ link.url }}>`__{{ ", " if not loop.last else "" }}{% endfor %}{% endif %}
+          {% if item.documentation_links %}**Documentation:** {% for link in item.documentation_links %}{{ link.rst }}{{ ", " if not loop.last else "" }}{% endfor %}{% endif %}
 
           {% if item.form_rst.support %}**Support:** {{ item.form_rst.support }}{% endif %}
 

@@ -14,6 +14,7 @@ import docutils.core
 import docutils.nodes
 import pytest
 
+from ikp_data.loaders.software import _extract_links
 from tests.test_dataset_card_text import render_card_text as render_dataset_page
 from tests.test_software_card_text import render_card_text as render_software_page
 
@@ -120,3 +121,60 @@ def test_software_an_address_with_mail_headers_is_not_a_link_with_headers(tmp_pa
     assert _link_targets(_paragraph_line(page, "**Support:**")) == ["mailto:a@b.org"]
     assert ":bdg-light:`a\\@b.org?body=x`" in page
     assert ".. grid-item-card:: a\\@b.org?body=x" in page
+
+
+# --- The software (label, url) split ----------------------------------------
+
+
+def test_a_label_and_a_plain_url_become_one_explicit_link():
+    assert _extract_links("QhX repository: https://example.org/qhx_repo") == [
+        {
+            "label": "QhX repository",
+            "url": "https://example.org/qhx_repo",
+            "rst": "`QhX repository <https://example.org/qhx_repo>`__",
+        }
+    ]
+
+
+def test_a_label_is_written_as_link_text_so_underscores_and_colons_are_not_escaped():
+    (link,) = _extract_links("my_pkg docs: https://example.org/d")
+    assert link["label"] == "my_pkg docs"
+    assert link["rst"] == "`my_pkg docs <https://example.org/d>`__"
+
+
+@pytest.mark.parametrize("bad", ["`", "<", ">", "\\", "*", "|"])
+def test_a_label_with_a_refused_character_is_replaced_by_the_url(bad):
+    (link,) = _extract_links(f"name{bad}here https://example.org/x")
+    assert link["label"] == "https://example.org/x"
+    assert link["rst"] == "`https://example.org/x <https://example.org/x>`__"
+
+
+def test_a_url_with_a_character_that_could_break_the_link_is_shown_as_text():
+    (link,) = _extract_links("repo: https://example.org/a`b>c")
+    assert link["url"] is None
+    assert link["rst"] == "repo\\: https\\://example.org/a\\`b>c"
+
+
+def test_a_url_with_a_user_name_is_shown_as_text_not_linked():
+    (link,) = _extract_links("repo: https://trusted.org@evil.example/x")
+    assert link["url"] is None
+    assert link["rst"] == "repo\\: https\\://trusted.org\\@evil.example/x"
+
+
+def test_several_links_in_one_answer_are_each_split():
+    links = _extract_links("Repo: https://a.org/x, Docs: https://b.org/y.")
+    assert [link["url"] for link in links] == ["https://a.org/x", "https://b.org/y"]
+
+
+def test_a_segment_without_a_url_is_dropped_and_an_empty_answer_has_no_links():
+    assert _extract_links("see the website") == []
+    assert _extract_links(None) == []
+
+
+def test_software_card_writes_the_escaped_link_text(tmp_path):
+    page = render_software_page(
+        tmp_path, form_data={"software_url": "my_pkg: https://example.org/p, `x <javascript:1>`__"}
+    )
+    line = _paragraph_line(page, "**Links:**")
+    assert line.startswith("**Links:** `my_pkg <https://example.org/p>`__")
+    assert _link_targets(line) == ["https://example.org/p"]

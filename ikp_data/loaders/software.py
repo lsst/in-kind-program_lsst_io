@@ -29,7 +29,9 @@ Why the derived fields exist
   script's guessed tags.
 * ``software_links`` and ``documentation_links``: teams type several URLs into
   one free-text answer; these are split into (label, url) pairs so the card
-  can show real links.
+  can show real links. Each entry also carries ``rst``, the text the card writes
+  (an explicit link, or escaped text when the answer is not a safe link; see
+  ``_extract_links``).
 * ``approx_start``: the first fiscal year named in the free-text timeline, as a
   rough "started" hint (never a precise date).
 * ``related``: "Also see" links to dataset cards (another page) or to other
@@ -64,7 +66,7 @@ from ikp_data.derive import (
     software_anchor,
     sort_cards,
 )
-from ikp_data.rst_text import escape_rst, rst_text, rst_value
+from ikp_data.rst_text import escape_rst, is_plain_http_url, rst_link, rst_text, rst_value
 
 
 def _software_status(record):
@@ -89,6 +91,9 @@ def _description_html(text):
 
 
 _URL_RE = re.compile(r"https?://[^\s,]+")
+# A label holding any of these could end the link text early or add markup
+# inside the RST link, so the URL is used as the label instead.
+_LABEL_CHARACTERS_REFUSED = set("`<>\\*|")
 _FY_RE = re.compile(r"\bFY(\d{2})\b")
 
 
@@ -98,7 +103,16 @@ def _extract_links(text):
     answers routinely list several URLs in one text blob rather than a
     single clean link; this pulls each one out with whatever label text
     preceded it so the card can render real clickable links instead of an
-    unlinked wall of text."""
+    unlinked wall of text.
+
+    Each entry has ``label``, ``url`` and ``rst``, the text the card writes:
+
+    * a plain http(s) URL becomes an explicit link. Its label is the text before
+      the URL, unless that text is empty or holds a character that could break
+      the link syntax, in which case the URL is its own label;
+    * a "URL" that is not a plain http(s) URL (it holds a backtick, a ``<`` and so
+      on) is not linked: ``url`` is None and ``rst`` is the whole segment as
+      escaped text."""
     if not text:
         return []
     links = []
@@ -108,8 +122,13 @@ def _extract_links(text):
         if not match:
             continue
         url = match.group(0).rstrip(".,;)")
+        if not is_plain_http_url(url):
+            links.append({"label": segment, "url": None, "rst": escape_rst(segment)})
+            continue
         label = segment[: match.start()].strip(" :")
-        links.append({"label": label or url, "url": url})
+        if not label or _LABEL_CHARACTERS_REFUSED & set(label):
+            label = url
+        links.append({"label": label, "url": url, "rst": rst_link(label, url)})
     return links
 
 

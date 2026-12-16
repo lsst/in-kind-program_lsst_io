@@ -224,6 +224,7 @@
       "documentation_links": [
         {
           "label": "lsst-ir-fusion documentation",
+          "rst": "`lsst-ir-fusion documentation <https://github.com/lsst-uk/lsst-ir-fusion/blob/master/readme.md>`__",
           "url": "https://github.com/lsst-uk/lsst-ir-fusion/blob/master/readme.md"
         }
       ],
@@ -375,6 +376,7 @@
       "software_links": [
         {
           "label": "https://github.com/lsst-uk/obs_vista",
+          "rst": "`https://github.com/lsst-uk/obs_vista <https://github.com/lsst-uk/obs_vista>`__",
           "url": "https://github.com/lsst-uk/obs_vista"
         }
       ],
@@ -421,14 +423,17 @@
       "documentation_links": [
         {
           "label": "main software deliverable QhX documentation",
+          "rst": "`main software deliverable QhX documentation <https://lionandjelka.github.io/QhX1/>`__",
           "url": "https://lionandjelka.github.io/QhX1/"
         },
         {
           "label": "QhX closeout software archive",
+          "rst": "`QhX closeout software archive <https://doi.org/10.5281/zenodo.17980656>`__",
           "url": "https://doi.org/10.5281/zenodo.17980656"
         },
         {
           "label": "additional software QNPy-Latte",
+          "rst": "`additional software QNPy-Latte <https://qnpy-latte.readthedocs.io/en/latest/>`__",
           "url": "https://qnpy-latte.readthedocs.io/en/latest/"
         }
       ],
@@ -605,22 +610,27 @@
       "software_links": [
         {
           "label": "main inkind deliverable software QhX source repository",
+          "rst": "`main inkind deliverable software QhX source repository <https://github.com/lionandjelka/QhX1>`__",
           "url": "https://github.com/lionandjelka/QhX1"
         },
         {
           "label": "SER-SAG-S1 GitHub organisation",
+          "rst": "`SER-SAG-S1 GitHub organisation <https://github.com/LSST-SER-SAG-S1/QhX1>`__",
           "url": "https://github.com/LSST-SER-SAG-S1/QhX1"
         },
         {
           "label": "additional software QNPy-Latte source repository",
+          "rst": "`additional software QNPy-Latte source repository <https://github.com/rajuaman1/QNPy_Latte>`__",
           "url": "https://github.com/rajuaman1/QNPy_Latte"
         },
         {
           "label": "QNPy-Latte package page",
+          "rst": "`QNPy-Latte package page <https://pypi.org/project/QNPy-Latte/>`__",
           "url": "https://pypi.org/project/QNPy-Latte/"
         },
         {
           "label": "https://github.com/LSST-SER-SAG-S1/QNPy_Latte",
+          "rst": "`https://github.com/LSST-SER-SAG-S1/QNPy_Latte <https://github.com/LSST-SER-SAG-S1/QNPy_Latte>`__",
           "url": "https://github.com/LSST-SER-SAG-S1/QNPy_Latte"
         }
       ],
@@ -669,6 +679,7 @@
       "documentation_links": [
         {
           "label": "https://macauff.readthedocs.io/",
+          "rst": "`https://macauff.readthedocs.io/ <https://macauff.readthedocs.io/>`__",
           "url": "https://macauff.readthedocs.io/"
         }
       ],
@@ -836,6 +847,7 @@
       "software_links": [
         {
           "label": "https://github.com/macauff/macauff",
+          "rst": "`https://github.com/macauff/macauff <https://github.com/macauff/macauff>`__",
           "url": "https://github.com/macauff/macauff"
         }
       ],
@@ -882,6 +894,7 @@
       "documentation_links": [
         {
           "label": "https://txpipe.readthedocs.io/en/latest/",
+          "rst": "`https://txpipe.readthedocs.io/en/latest/ <https://txpipe.readthedocs.io/en/latest/>`__",
           "url": "https://txpipe.readthedocs.io/en/latest/"
         }
       ],
@@ -964,6 +977,7 @@
       "software_links": [
         {
           "label": "https://github.com/LSSTDESC/TXPipe",
+          "rst": "`https://github.com/LSSTDESC/TXPipe <https://github.com/LSSTDESC/TXPipe>`__",
           "url": "https://github.com/LSSTDESC/TXPipe"
         }
       ],
