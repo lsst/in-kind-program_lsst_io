@@ -80,14 +80,18 @@ Developer Profiles
 Some of the developers in the general pool have provided a short profile.
 
 
-Gerard Pérez Iglesias
----------------------
+
+Arnau Belmonte
+--------------
 
 Spain (ESP-BCM-S4)
 
-I recently started working as a Software Engineer at the Institut de Física d’Altes Energies (IFAE), located at the Universitat Autònoma de Barcelona (UAB) campus.
-We provide engineering solutions for the projects in which IFAE is involved. Currently, I am working on the VIRGO and Future Circular Collider (FCC-hh) projects.
-I feel comfortable developing with Python, C/C++, Docker, and RESTful APIs, based on my experience in both my current role and previous companies I’ve worked for.
+I joined the Technical Division of the Institut de Física d’Altes Energies (IFAE), on the Universitat Autònoma de Barcelona (UAB) campus, as a Junior Software Engineer in October 2026.
+Our division provides engineering solutions for the projects in which IFAE is involved.
+I hold a degree in Computer Engineering from the Universitat de Barcelona, with a focus on embedded systems and firmware development.
+I program mainly in C, C++ and Python, and have academic knowledge of MySQL and JavaScript. My background includes bare-metal and microcontroller programming, hardware/software integration and debugging.
+During an internship at the UB Faculty of Physics, I developed Python software for processing and analysing electron energy-loss spectroscopy (EELS) data, using Plotly and Panel.
+I am particularly interested in data-processing software and in software that interfaces with instruments and hardware.
 
 
 Dr. Rekhesh Mohan
@@ -122,6 +126,16 @@ Hungary (HUN-KON-S1)
 I have been a member of the extragalactic research group for 2 years at the Eötvös University, Budapest, Hungary and am currently a senior research fellow.
 My primary interest is dynamical astronomy on different scales from solar system to exoplanets and galactic dynamics. I also work on the morphological characterization of well-resolved spiral galaxies.
 My preferred languages for work are C and python, but sometimes I also use MATLAB. I have also recently started coding in CUDA C, and I use machine learning method 'reservoir computing' for signal processing.
+
+
+Balázs Pinczel
+--------------
+
+Hungary (HUN-KON-S1)
+
+I am an astrophysics graduate student at Eötvös University in Budapest, Hungary, with a background in software engineering.
+My PhD research focuses on the morphological analysis of spiral galaxies.
+My technical expertise includes C/C++, Python, Java, software debugging and testing, algorithm development, image processing, Docker and containerization, SQL and NoSQL databases, data management and modeling, and Git.
 
 
 Carolina Villalón
