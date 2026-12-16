@@ -31,19 +31,19 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
         <label>Data type
           <select id="ikp-filter-dt" data-filter-key="dt">
             <option value="">All</option>
-            {% for label, slug in all_data_types %}<option value="dt-{{ slug }}">{{ label }}</option>{% endfor %}
+            {% for label, slug in all_data_types %}<option value="dt-{{ slug | e }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         <label>Wavelength
           <select id="ikp-filter-wl" data-filter-key="wl">
             <option value="">All</option>
-            {% for label, slug in all_wavelengths %}<option value="wl-{{ slug }}">{{ label }}</option>{% endfor %}
+            {% for label, slug in all_wavelengths %}<option value="wl-{{ slug | e }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         <label>Science keyword (UAT)
           <select id="ikp-filter-uat" data-filter-key="uat">
             <option value="">All</option>
-            {% for label, slug in all_uat %}<option value="uat-{{ slug }}">{{ label }}</option>{% endfor %}
+            {% for label, slug in all_uat %}<option value="uat-{{ slug | e }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         <label>Status
@@ -79,19 +79,19 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
         </thead>
         <tbody>
           {% for ds in datasets %}
-          <tr class="ikp-row" data-card="{{ ds.anchor }}"{% for key, tokens in ds.filters.items() %} data-filter-{{ key }}="{{ tokens | join(' ') }}"{% endfor %}
-              data-title="{{ ds.title }}"
-              data-datatype="{{ (ds.form_data.data_type or []) | join(', ') }}"
-              data-wavelength="{{ (ds.curated.wavelength_regime or []) | join(', ') }}"
-              data-recipient="{{ ds.curated.primary_recipient or '' }}"
-              data-status="{{ ds.status }}"
-              data-updated="{{ ds.last_updated }}">
-            <td><button type="button" class="ikp-title-link">{{ ds.title }} ({{ ds.contribution_id }})</button></td>
-            <td>{{ (ds.form_data.data_type or []) | join(', ') or 'TBD' }}</td>
-            <td>{{ (ds.curated.wavelength_regime or []) | join(', ') or 'TBD' }}</td>
-            <td>{{ ds.curated.primary_recipient or 'TBD' }}</td>
+          <tr class="ikp-row" data-card="{{ ds.anchor | e }}"{% for key, tokens in ds.filters.items() %} data-filter-{{ key }}="{{ tokens | join(' ') | e }}"{% endfor %}
+              data-title="{{ ds.title | e }}"
+              data-datatype="{{ (ds.form_data.data_type or []) | join(', ') | e }}"
+              data-wavelength="{{ (ds.curated.wavelength_regime or []) | join(', ') | e }}"
+              data-recipient="{{ (ds.curated.primary_recipient or '') | e }}"
+              data-status="{{ ds.status | e }}"
+              data-updated="{{ ds.last_updated | e }}">
+            <td><button type="button" class="ikp-title-link">{{ ds.title | e }} ({{ ds.contribution_id | e }})</button></td>
+            <td>{{ (ds.form_data.data_type or []) | join(', ') | e or 'TBD' }}</td>
+            <td>{{ (ds.curated.wavelength_regime or []) | join(', ') | e or 'TBD' }}</td>
+            <td>{{ (ds.curated.primary_recipient or 'TBD') | e }}</td>
             <td>{% if ds.status == 'available' %}<span class="ikp-badge ikp-badge-success">Available</span>{% else %}<span class="ikp-badge ikp-badge-muted">In progress</span>{% endif %}</td>
-            <td>{{ ds.last_updated }}</td>
+            <td>{{ ds.last_updated | e }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -107,54 +107,54 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
       {% set available = (ds.status == 'available') %}
       .. _{{ ds.anchor }}:
 
-      .. grid-item-card:: {{ ds.title }}
+      .. grid-item-card:: {{ ds.title_rst }}
           :class-item: ikp-card
 
           {{ ds.contribution_id }}{% if ds.display_country %} - {{ ds.display_country }}{% endif %}
           ^^^
-          {% for dt in (ds.form_data.data_type or []) %}:bdg-light:`{{ dt }}` {% endfor %}{% for wl in (ds.curated.wavelength_regime or []) %}:bdg-light:`{{ wl }}` {% endfor %}{% for uc in (ds.form_data.uat_category or []) %}:bdg-primary-line:`{{ uc }}` {% endfor %}
+          {% for dt in ds.data_types_rst %}:bdg-light:`{{ dt }}` {% endfor %}{% for wl in (ds.curated.wavelength_regime or []) %}:bdg-light:`{{ wl }}` {% endfor %}{% for uc in ds.uat_categories_rst %}:bdg-primary-line:`{{ uc }}` {% endfor %}
 
           {% if available %}
           {{ ds.curated.summary or 'TBD' }}
 
           **Primary recipient:** {{ ds.curated.primary_recipient or 'TBD' }}
 
-          **Target audience:** {{ ds.curated.target_audience or ds.form_data.target_audience or 'TBD' }}
+          **Target audience:** {{ ds.curated.target_audience or ds.form_rst.target_audience or 'TBD' }}
 
-          {% if ds.form_data.version %}
-          **Version:** {{ ds.form_data.version }}
+          {% if ds.form_rst.version %}
+          **Version:** {{ ds.form_rst.version }}
 
           {% endif %}
-          **Access:** {{ ds.form_data.access_url or 'TBD' }}
+          **Access:** {{ ds.form_rst.access_url or 'TBD' }}
 
-          **Documentation:** {{ ds.form_data.tutorials_docs or 'TBD' }}
+          **Documentation:** {{ ds.form_rst.tutorials_docs or 'TBD' }}
 
-          **Support channel:** {{ ds.form_data.support_channel or 'TBD' }}
+          **Support channel:** {{ ds.form_rst.support_channel or 'TBD' }}
 
           .. container:: ikp-more-fields
              :name: {{ ds.anchor }}-more
 
-             **Data volume:** {{ ds.form_data.data_volume or 'TBD' }}
+             **Data volume:** {{ ds.form_rst.data_volume or 'TBD' }}
 
-             **Hosting location:** {{ ds.form_data.hosting_location or 'TBD' }}
+             **Hosting location:** {{ ds.form_rst.hosting_location or 'TBD' }}
 
-             **Citation:** {{ ds.form_data.citation or 'TBD' }}
+             **Citation:** {{ ds.form_rst.citation or 'TBD' }}
 
-             **Maintenance plan:** {{ ds.form_data.maintenance_plan or 'TBD' }}
+             **Maintenance plan:** {{ ds.form_rst.maintenance_plan or 'TBD' }}
 
-             **Data schema:** {{ ds.form_data.data_schema_link or 'TBD' }}
+             **Data schema:** {{ ds.form_rst.data_schema_link or 'TBD' }}
 
-             **Access mechanisms:** {{ (ds.form_data.access_mechanisms or []) | join(', ') or 'TBD' }}
+             **Access mechanisms:** {{ (ds.form_rst.access_mechanisms or []) | join(', ') or 'TBD' }}
 
-             **Authentication:** {{ ds.form_data.authentication or 'TBD' }}
+             **Authentication:** {{ ds.form_rst.authentication or 'TBD' }}
 
-             **Generation methods:** {{ ds.form_data.generation_methods or 'TBD' }}
+             **Generation methods:** {{ ds.form_rst.generation_methods or 'TBD' }}
 
-             **Validation & limitations:** {{ ds.form_data.validation_limitations or 'TBD' }}
+             **Validation & limitations:** {{ ds.form_rst.validation_limitations or 'TBD' }}
 
           .. raw:: html
 
-             <button type="button" class="ikp-more-btn" aria-controls="{{ ds.anchor }}-more" aria-expanded="false" hidden data-expand-label="Show more details" data-collapse-label="Show fewer details">Show more details <span aria-hidden="true">&#9662;</span></button>
+             <button type="button" class="ikp-more-btn" aria-controls="{{ ds.anchor | e }}-more" aria-expanded="false" hidden data-expand-label="Show more details" data-collapse-label="Show fewer details">Show more details <span aria-hidden="true">&#9662;</span></button>
           {% else %}
           {{ ds.curated.summary or 'TBD' }}
 
@@ -166,7 +166,7 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
 
           .. raw:: html
 
-             <a class="ikp-also-see" href="{{ rel.href }}">Also see: {{ rel.kind }} ({{ rel.contribution_id }}) <span aria-hidden="true">&rarr;</span></a>
+             <a class="ikp-also-see" href="{{ rel.href | e }}">Also see: {{ rel.kind | e }} ({{ rel.contribution_id | e }}) <span aria-hidden="true">&rarr;</span></a>
 
           {% endif %}
           {% endfor %}

@@ -16,7 +16,7 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
       <div class="ikp-opp-row">
       {% for opp in opportunities %}
         {# A banner that is under review or closed is muted, so the open ones stand out. #}
-        <div class="ikp-opp-card ikp-opp-phase-{{ opp.phase | replace('_', '-') }}{% if opp.accent %} ikp-opp-card-{{ opp.accent }}{% endif %}{% if opp.phase in ('in_review', 'closed') %} ikp-opp-card-muted{% endif %}" id="opp-{{ opp.slug }}">
+        <div class="ikp-opp-card ikp-opp-phase-{{ opp.phase | replace('_', '-') | e }}{% if opp.accent %} ikp-opp-card-{{ opp.accent | e }}{% endif %}{% if opp.phase in ('in_review', 'closed') %} ikp-opp-card-muted{% endif %}" id="opp-{{ opp.slug | e }}">
           {# The title is a real level-2 heading, so a screen-reader user can jump from banner to banner. cards.css makes it look like the paragraph it replaced. #}
           <h2 class="ikp-opp-title">{{ opp.title | e }}</h2>
           {# The status line sits under the title and says what the phase means ("Deadline 30 Sep 2026"). It is empty when the record lacks the milestone the phase needs. #}
@@ -31,7 +31,7 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
             {% if m.get('approximate') %}{% set _ = m_classes.append('approx') %}{% endif %}
             {% if m.passed %}{% set _ = m_classes.append('passed') %}{% endif %}
             {# "(passed)" and "(approx.)" are real text, so screen readers read them and copy and paste keeps them. A passed milestone shows only "(passed)", even when it is also approximate. There is no whitespace between the label and the span: the approximate span carries its own leading space. #}
-            <li{% if m_classes %} class="{{ m_classes | join(' ') }}"{% endif %}><strong>{{ m.date_text | e }}</strong> &mdash; {{ m.label | e }}{% if m.passed %}<span class="ikp-milestone-passed">(passed)</span>{% elif m.get('approximate') %}<span class="ikp-milestone-approx"> (approx.)</span>{% endif %}</li>
+            <li{% if m_classes %} class="{{ m_classes | join(' ') | e }}"{% endif %}><strong>{{ m.date_text | e }}</strong> &mdash; {{ m.label | e }}{% if m.passed %}<span class="ikp-milestone-passed">(passed)</span>{% elif m.get('approximate') %}<span class="ikp-milestone-approx"> (approx.)</span>{% endif %}</li>
             {% endfor %}
           </ul>
           {% endif %}
@@ -48,7 +48,7 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
           {% if related_links %}
           <p class="ikp-opp-related">
             Related facility:
-            {% for cid, slug in related_links %}<a href="#{{ slug }}">{{ cid | e }}</a> {% endfor %}
+            {% for cid, slug in related_links %}<a href="#{{ slug | e }}">{{ cid | e }}</a> {% endfor %}
           </p>
           {% endif %}
         </div>
@@ -64,20 +64,20 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
         <label>Instrumentation
           <select id="ikp-filter-instr" data-filter-key="instr">
             <option value="">All</option>
-            {% for label, slug in all_instrumentation %}<option value="instr-{{ slug }}">{{ label }}</option>{% endfor %}
+            {% for label, slug in all_instrumentation %}<option value="instr-{{ slug | e }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         <label>Wavelength
           <select id="ikp-filter-wl" data-filter-key="wl">
             <option value="">All</option>
-            {% for label, slug in all_wavelengths %}<option value="wl-{{ slug }}">{{ label }}</option>{% endfor %}
+            {% for label, slug in all_wavelengths %}<option value="wl-{{ slug | e }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         {% if all_resolution_bins %}
         <label>Resolution
           <select id="ikp-filter-res" data-filter-key="res">
             <option value="">All</option>
-            {% for key, label in all_resolution_bins %}<option value="res-{{ key }}">{{ label }}</option>{% endfor %}
+            {% for key, label in all_resolution_bins %}<option value="res-{{ key }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         {% endif %}
@@ -105,6 +105,7 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
         <label>Aperture
           <select id="ikp-filter-aperture" data-filter-key="aperture">
             <option value="">All</option>
+            {# The band labels are constant strings in the loader that hold HTML entities ("&lt; 2m"), so they are written as they are; | e would show the entity text. #}
             {% for key, label in all_aperture_bands %}<option value="aperture-{{ key }}">{{ label }}</option>{% endfor %}
           </select>
         </label>
@@ -129,7 +130,7 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
         <svg viewBox="0 0 1000 500" width="100%" height="320" aria-hidden="true" focusable="false">
           <rect class="ikp-map-bg" x="0" y="0" width="1000" height="500"></rect>
           {% if world_outline_path %}
-          <path class="ikp-map-land" d="{{ world_outline_path }}" stroke-width="0.5"></path>
+          <path class="ikp-map-land" d="{{ world_outline_path | e }}" stroke-width="0.5"></path>
           {% endif %}
           {% for t in telescopes %}
           {% if t.marker_x is not none %}
@@ -143,21 +144,21 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
              and Past opportunity a square. All three are centred on the same point (marker_x, marker_y). The
              status class sets the colour in cards.css; the ring class makes that colour an outline instead of a
              fill. Anything that is not Available or Past opportunity is drawn as the Future semester ring. #}
-          {% set marker_attributes %}data-slug="{{ t.slug }}" data-card="{{ t.slug }}"{% for key, tokens in t.filters.items() %} data-filter-{{ key }}="{{ tokens | join(' ') }}"{% endfor %}{% endset %}
+          {% set marker_attributes %}data-slug="{{ t.slug | e }}" data-card="{{ t.slug | e }}"{% for key, tokens in t.filters.items() %} data-filter-{{ key }}="{{ tokens | join(' ') | e }}"{% endfor %}{% endset %}
           {% if t.status == 'available' %}
           {% set status_label = 'Available' %}
           <circle class="ikp-map-marker ikp-map-marker-available" {{ marker_attributes }}
-                  cx="{{ t.marker_x }}" cy="{{ t.marker_y }}" r="6"><title>{{ t.facility | e }}{% if t.site %}, {{ t.site | e }}{% endif %}: {{ status_label }}</title></circle>
+                  cx="{{ t.marker_x | e }}" cy="{{ t.marker_y | e }}" r="6"><title>{{ t.facility | e }}{% if t.site %}, {{ t.site | e }}{% endif %}: {{ status_label }}</title></circle>
           {% elif t.status == 'past_opportunity' %}
           {% set status_label = 'Past opportunity' %}
           {# Marker positions are already rounded to 1 decimal in ikp_data/derive.py; round(2) only strips the
              floating-point noise the subtraction adds (444.3 - 5 would print as 439.3 followed by a long tail). #}
           <rect class="ikp-map-marker ikp-map-marker-past" {{ marker_attributes }}
-                x="{{ (t.marker_x - 5) | round(2) }}" y="{{ (t.marker_y - 5) | round(2) }}" width="10" height="10"><title>{{ t.facility | e }}{% if t.site %}, {{ t.site | e }}{% endif %}: {{ status_label }}</title></rect>
+                x="{{ ((t.marker_x - 5) | round(2)) | e }}" y="{{ ((t.marker_y - 5) | round(2)) | e }}" width="10" height="10"><title>{{ t.facility | e }}{% if t.site %}, {{ t.site | e }}{% endif %}: {{ status_label }}</title></rect>
           {% else %}
           {% set status_label = 'Future semester' %}
           <circle class="ikp-map-marker ikp-map-marker-ring ikp-map-marker-future" {{ marker_attributes }}
-                  cx="{{ t.marker_x }}" cy="{{ t.marker_y }}" r="4.5"><title>{{ t.facility | e }}{% if t.site %}, {{ t.site | e }}{% endif %}: {{ status_label }}</title></circle>
+                  cx="{{ t.marker_x | e }}" cy="{{ t.marker_y | e }}" r="4.5"><title>{{ t.facility | e }}{% if t.site %}, {{ t.site | e }}{% endif %}: {{ status_label }}</title></circle>
           {% endif %}
           {% endif %}
           {% endfor %}
@@ -189,17 +190,17 @@ Please email the in-kind helpdesk rubin-inkind at noirlab dot edu if you have an
         </thead>
         <tbody>
           {% for t in telescopes %}
-          <tr class="ikp-row" data-card="{{ t.slug }}"{% for key, tokens in t.filters.items() %} data-filter-{{ key }}="{{ tokens | join(' ') }}"{% endfor %}
-              data-facility="{{ t.facility }}"
-              data-location="{{ [t.site, t.country] | select | join(', ') }}"
-              data-instrumentation="{{ (t.instrumentation or []) | join(', ') }}"
-              data-status="{{ t.status }}"
-              data-aperture-value="{{ t.aperture_value if t.aperture_value is not none else '' }}">
-            <td><button type="button" class="ikp-title-link">{{ t.facility }}</button></td>
-            <td>{{ [t.site, t.country] | select | join(', ') }}</td>
-            <td>{{ (t.instrumentation or []) | join(', ') or 'TBD' }}</td>
+          <tr class="ikp-row" data-card="{{ t.slug | e }}"{% for key, tokens in t.filters.items() %} data-filter-{{ key }}="{{ tokens | join(' ') | e }}"{% endfor %}
+              data-facility="{{ t.facility | e }}"
+              data-location="{{ [t.site, t.country] | select | join(', ') | e }}"
+              data-instrumentation="{{ ((t.instrumentation or []) | join(', ')) | e }}"
+              data-status="{{ t.status | e }}"
+              data-aperture-value="{{ (t.aperture_value if t.aperture_value is not none else '') | e }}">
+            <td><button type="button" class="ikp-title-link">{{ t.facility | e }}</button></td>
+            <td>{{ [t.site, t.country] | select | join(', ') | e }}</td>
+            <td>{{ ((t.instrumentation or []) | join(', ') or 'TBD') | e }}</td>
             <td>{% if t.status == 'available' %}<span class="ikp-badge ikp-badge-spaced ikp-badge-success">Available</span>{% elif t.status == 'past_opportunity' %}<span class="ikp-badge ikp-badge-spaced ikp-badge-danger">Past opportunity</span>{% else %}<span class="ikp-badge ikp-badge-spaced ikp-badge-warning">Future semester</span>{% endif %}</td>
-            <td>{{ t.aperture or 'TBD' }}</td>
+            <td>{{ (t.aperture or 'TBD') | e }}</td>
           </tr>
           {% endfor %}
         </tbody>

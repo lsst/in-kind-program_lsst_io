@@ -26,6 +26,12 @@ the loader adds, for every record:
 * ``filters``: for each filter key (the ``data-filter-key`` of a drop-down), the
   tokens this dataset has. The template writes each entry onto the table row as a
   ``data-filter-<key>`` attribute;
+* ``form_rst``: the form answers escaped for the card's reStructuredText
+  paragraphs (see ``ikp_data.rst_text``). ``title_rst``, ``data_types_rst`` and
+  ``uat_categories_rst`` are the title and the badge values with only the
+  markup characters escaped (no links: a badge or a title is not a place for
+  one). The raw-HTML table row reads the plain values and escapes them with
+  ``| e``;
 * ``search_text``: lowercase text for the free-text search box.
 
 The records are in page order, Available first (see ``ikp_data.derive.sort_cards``);
@@ -53,6 +59,7 @@ from ikp_data.derive import (
     software_anchor,
     sort_cards,
 )
+from ikp_data.rst_text import escape_rst, rst_text, rst_value
 
 
 def load_datasets(data_dir, today):
@@ -92,6 +99,10 @@ def load_datasets(data_dir, today):
         record["anchor"] = dataset_anchor(path, record.get("contribution_id", ""))
         record["last_updated"] = record_last_updated(record, path)
         record["display_country"] = display_country(record.get("country"))
+        record["form_rst"] = rst_value(form_data)
+        record["title_rst"] = escape_rst(record.get("title") or "")
+        record["data_types_rst"] = [escape_rst(v) for v in data_types]
+        record["uat_categories_rst"] = [escape_rst(v) for v in uat_categories]
         record["related"] = resolve_related_titles(
             curated.get("related_contribution_ids"),
             ("contributed-software.html", software_targets, "software"),

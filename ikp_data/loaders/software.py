@@ -15,6 +15,12 @@ Why the derived fields exist
   ``form_data.version``. The card shows it on Available cards only.
 * ``display_country``: the country as the card header spells it (for example
   "UK" shows as "United Kingdom").
+* ``form_rst`` and ``display_version_rst``: the form answers and the displayed
+  version escaped for the card's reStructuredText paragraphs (see
+  ``ikp_data.rst_text``). ``title_rst`` and ``uat_keywords_rst`` are the title
+  and the badge values with only the markup characters escaped (no links: a
+  badge or a title is not a place for one). The raw-HTML table row reads the
+  plain values and escapes them with ``| e``;
 * ``description_html``: the activity description, safe to place inside the
   card's ``.. raw:: html`` block (see ``_description_html``).
 * ``anchor`` (``sw-cid-<contribution ID slug>``), ``last_updated``,
@@ -23,7 +29,9 @@ Why the derived fields exist
   script's guessed tags.
 * ``software_links`` and ``documentation_links``: teams type several URLs into
   one free-text answer; these are split into (label, url) pairs so the card
-  can show real links.
+  can show real links. Each entry also carries ``rst``, the text the card writes
+  (an explicit link, or escaped text when the answer is not a safe link; see
+  ``_extract_links``).
 * ``approx_start``: the first fiscal year named in the free-text timeline, as a
   rough "started" hint (never a precise date).
 * ``related``: "Also see" links to dataset cards (another page) or to other
@@ -58,6 +66,7 @@ from ikp_data.derive import (
     software_anchor,
     sort_cards,
 )
+from ikp_data.rst_text import escape_rst, is_plain_http_url, rst_link, rst_text, rst_value
 
 
 def _software_status(record):
@@ -82,6 +91,9 @@ def _description_html(text):
 
 
 _URL_RE = re.compile(r"https?://[^\s,]+")
+# A label holding any of these could end the link text early or add markup
+# inside the RST link, so the URL is used as the label instead.
+_LABEL_CHARACTERS_REFUSED = set("`<>\\*|")
 _FY_RE = re.compile(r"\bFY(\d{2})\b")
 
 
@@ -91,7 +103,16 @@ def _extract_links(text):
     answers routinely list several URLs in one text blob rather than a
     single clean link; this pulls each one out with whatever label text
     preceded it so the card can render real clickable links instead of an
-    unlinked wall of text."""
+    unlinked wall of text.
+
+    Each entry has ``label``, ``url`` and ``rst``, the text the card writes:
+
+    * a plain http(s) URL becomes an explicit link. Its label is the text before
+      the URL, unless that text is empty or holds a character that could break
+      the link syntax, in which case the URL is its own label;
+    * a "URL" that is not a plain http(s) URL (it holds a backtick, a ``<`` and so
+      on) is not linked: ``url`` is None and ``rst`` is the whole segment as
+      escaped text."""
     if not text:
         return []
     links = []
@@ -101,8 +122,13 @@ def _extract_links(text):
         if not match:
             continue
         url = match.group(0).rstrip(".,;)")
+        if not is_plain_http_url(url):
+            links.append({"label": segment, "url": None, "rst": escape_rst(segment)})
+            continue
         label = segment[: match.start()].strip(" :")
-        links.append({"label": label or url, "url": url})
+        if not label or _LABEL_CHARACTERS_REFUSED & set(label):
+            label = url
+        links.append({"label": label, "url": url, "rst": rst_link(label, url)})
     return links
 
 
@@ -160,8 +186,14 @@ def load_software(data_dir, today):
         # A curated version wins over the form's free-text answer, which can be
         # long or awkward to show on a card.
         record["display_version"] = curated.get("version") or form_data.get("version")
+        record["display_version_rst"] = (
+            curated.get("version") if curated.get("version") else rst_text(form_data.get("version"))
+        )
+        record["form_rst"] = rst_value(form_data)
+        record["title_rst"] = escape_rst(record.get("title") or "")
         record["description_html"] = _description_html(form_data.get("activity_description"))
         record["uat_keywords"] = uat_keywords
+        record["uat_keywords_rst"] = [escape_rst(v) for v in uat_keywords]
         record["software_links"] = _extract_links(form_data.get("software_url"))
         record["documentation_links"] = _extract_links(form_data.get("documentation"))
         record["approx_start"] = _approx_start_fy(form_data.get("timeline"))
