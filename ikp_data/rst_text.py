@@ -25,6 +25,17 @@ What it does
 Only the characters RST reads as markup are escaped. Smart quotes, dashes and
 ellipses are left alone, so Sphinx sets them typographically as usual.
 
+``unsafe_reading`` is the reverse check, for the validator: it reads an answer as
+RST the way a page would if nobody had escaped it, and reports what it would
+become that the page should not make: a link written in RST syntax, a link to a
+script-capable or other non-web target, a ``mailto:`` link with headers, a word
+that RST reads as a reference. It reads with docutils, not with a scheme pattern,
+so ``data: 3 TB`` passes. It follows docutils' own list of URL schemes, so a text
+such as ``vbscript:run``, ``s3://bucket`` or ``doi:10.1/x`` is not read as a link
+(the loader shows it as text), and Sphinx-only roles are not known to plain
+docutils (the loader's escape covers them). It is a check, not a complete filter:
+the loaders' escape is what keeps the page safe.
+
 ``rst_value`` applies ``rst_text`` to every string in a value that may be a list
 or mapping, which is how the loaders escape a whole ``form_data`` section. The
 originals stay in the record; the loaders add the escaped copy next to them so
@@ -33,6 +44,7 @@ raw-HTML blocks (which need ``| e`` instead) read the plain text.
 
 import re
 import unicodedata
+from urllib.parse import urlsplit
 
 # Characters RST reads as markup somewhere in a paragraph, a role value or a card
 # title. ``@`` is here because RST turns a bare address into a ``mailto:`` link
@@ -206,3 +218,147 @@ def rst_value(value):
     if isinstance(value, dict):
         return {key: rst_value(item) for key, item in value.items()}
     return value
+
+
+# What ``unsafe_reading`` can report. The validator gives each kind a severity.
+LINK_SYNTAX = "link_syntax"  # `text <target>`_ to a target that is not a web or mail address
+LINK_SYNTAX_WEB = "link_syntax_web"  # `text <target>`_ to an http(s) URL or a plain mailto: address
+USERINFO_URL = "userinfo_url"  # an http(s) link with a user name before the host
+SCRIPT_TARGET = "script_target"  # a link docutils reads to javascript:, vbscript: or data:
+OTHER_SCHEME = "other_scheme"  # a link to some other scheme, such as ftp:, ssh:, tel: or file:
+MAIL_HEADERS = "mail_headers"  # a mailto: link that is more than a plain address
+NAMED_REFERENCE = "named_reference"  # a word ending in an underscore, read as a reference
+BLOCK_SYNTAX = "block_syntax"  # the text starts a directive, list, comment or field
+UNREADABLE = "unreadable"  # docutils failed on the text
+
+_SCRIPT_SCHEMES = {"javascript", "vbscript", "data"}
+# What may follow "mailto:" without being headers: an address and nothing after it.
+_PLAIN_MAILTO_ADDRESS_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+")
+_SENTENCES = {
+    LINK_SYNTAX: "uses reStructuredText link syntax to a target that is not an http(s) URL or a plain mailto address",
+    LINK_SYNTAX_WEB: "uses reStructuredText link syntax to an http(s) or mailto address",
+    USERINFO_URL: "reads as an http(s) link with a user name before the host name",
+    SCRIPT_TARGET: "reads as a link to a script-capable target (javascript:, vbscript: or data:)",
+    OTHER_SCHEME: "reads as a link to a target that is not http(s) or mailto (such as ftp: or tel:)",
+    MAIL_HEADERS: "reads as a mailto link with more than a plain address (a ? or & adds mail headers)",
+    NAMED_REFERENCE: (
+        "has a word ending in an underscore, which reStructuredText reads as a reference"
+    ),
+    BLOCK_SYNTAX: "starts with reStructuredText block syntax (a directive, list, comment or field)",
+    UNREADABLE: "cannot be read as text by the page build",
+}
+
+# docutils reads the answer with nothing from the outside: no file inserted, no raw
+# output, no configuration file, and no warning text. These stop an answer such as
+# ".. include:: /some/path" from opening a file while it is only being checked.
+_READ_SETTINGS = {
+    "file_insertion_enabled": False,
+    "raw_enabled": False,
+    "_disable_config": True,
+    "report_level": 5,
+    "halt_level": 5,
+    "warning_stream": False,
+}
+
+
+def _starts_a_block(doctree, one_line):
+    """True if the text opens something other than one paragraph.
+
+    A disabled directive, a list, a comment or a field leaves something that is not a
+    paragraph first. A paragraph may be followed by system messages: unbalanced
+    inline markup (``a *stray star``) leaves one, and it is not block syntax.
+
+    Some directives (``.. default-role::``, ``.. role::``, ``.. sectnum::``,
+    ``.. contents::``, ``.. title::``, ``.. target-notes::``) leave no node at all.
+    Text that is not empty but gives an empty document can only have been consumed
+    by markup of that kind, so it counts as block syntax too.
+    """
+    import docutils.nodes
+
+    if not doctree.children:
+        return bool(one_line.strip())
+    first, *rest = doctree.children
+    if not isinstance(first, docutils.nodes.paragraph):
+        return True
+    return any(not isinstance(n, docutils.nodes.system_message) for n in rest)
+
+
+def _has_userinfo(target):
+    """True if ``target`` is an http(s) URL with an ``@`` in the part before the first ``/``."""
+    match = _AUTHORITY_RE.match(target or "")
+    return bool(match) and "@" in match.group(1)
+
+
+def _is_web_or_plain_mail_target(target):
+    """True for an http(s) URL or a ``mailto:`` address with no mail headers."""
+    if target is None:
+        return False
+    scheme = urlsplit(target).scheme.lower()
+    if scheme in ("http", "https"):
+        return True
+    return scheme == "mailto" and bool(_PLAIN_MAILTO_ADDRESS_RE.fullmatch(target[len("mailto:") :]))
+
+
+def unsafe_reading(text, at_block_start=False):
+    """What RST would read in ``text`` that the page should not make, as ``(kind, sentence)`` pairs.
+
+    The result is empty when the answer reads as plain text, plain http(s) or
+    plain ``mailto:`` auto-links, and ordinary markup such as bold. The sentences
+    never quote the answer. ``kind`` is one of the constants above, so the caller
+    can decide how serious each is.
+
+    The reading is docutils', the parser Sphinx uses, so an answer is judged by what
+    it becomes: ``data: 3 TB`` is not a link and passes, ``data:text/html,x`` is a
+    link and is reported. The text is first collapsed to one line, as the page's
+    loaders do. ``at_block_start`` is for a value the template writes at the start
+    of a block (a card summary): there, text that opens a directive, list, comment
+    or field is reported too, because nothing comes before it on the line. An
+    answer after a label such as ``**Access:**`` is always inside a paragraph.
+    """
+    # Imported here so the loaders, which only escape, do not need docutils.
+    import docutils.core
+    import docutils.nodes
+
+    one_line = " ".join(str(text).split())
+    source = one_line if at_block_start else "**Answer:** " + one_line
+    try:
+        doctree = docutils.core.publish_doctree(source, settings_overrides=dict(_READ_SETTINGS))
+    except Exception:  # docutils can fail on hostile nesting; the answer is then not safe text
+        return [(UNREADABLE, _SENTENCES[UNREADABLE])]
+
+    kinds = []
+    if at_block_start and _starts_a_block(doctree, one_line):
+        kinds.append(BLOCK_SYNTAX)
+    for node in doctree.findall(docutils.nodes.reference):
+        target = node.get("refuri")
+        if node.rawsource.startswith("`"):
+            kinds.append(LINK_SYNTAX_WEB if _is_web_or_plain_mail_target(target) else LINK_SYNTAX)
+            if _has_userinfo(target):
+                kinds.append(USERINFO_URL)
+        elif target is None:
+            kinds.append(NAMED_REFERENCE)
+        else:
+            scheme = urlsplit(target).scheme.lower()
+            if scheme in ("http", "https"):
+                if _has_userinfo(target):
+                    kinds.append(USERINFO_URL)
+                continue
+            if scheme == "mailto":
+                if not _PLAIN_MAILTO_ADDRESS_RE.fullmatch(target[len("mailto:") :]):
+                    kinds.append(MAIL_HEADERS)
+            elif scheme in _SCRIPT_SCHEMES:
+                kinds.append(SCRIPT_TARGET)
+            else:
+                kinds.append(OTHER_SCHEME)
+    # A reference to a target that does not exist is left as a "problematic" node
+    # whose text ends in the reference marker: `word_`, `word__` or `[1]_`. A
+    # problematic node from something else (a "|b|" substitution) is not a link.
+    for node in doctree.findall(docutils.nodes.problematic):
+        shown = node.astext().rstrip()
+        if shown.endswith("_"):
+            kinds.append(LINK_SYNTAX if shown.startswith("`") else NAMED_REFERENCE)
+    for _ in doctree.findall(docutils.nodes.footnote_reference):
+        kinds.append(NAMED_REFERENCE)
+    for _ in doctree.findall(docutils.nodes.citation_reference):
+        kinds.append(NAMED_REFERENCE)
+    return [(kind, _SENTENCES[kind]) for kind in dict.fromkeys(kinds)]

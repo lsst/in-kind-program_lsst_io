@@ -18,7 +18,14 @@ visible when records are compared with each other:
   element, an event attribute or a script URL (``ikp_data.html_check``);
 * an opportunity that stops being shown (``visible_until``) before its last
   deadline (a warning);
-* a telescope whose ``aperture`` text has no size in metres (a warning).
+* a telescope whose ``aperture`` text has no size in metres (a warning);
+* a dataset or software form answer, title or curated field that the page writes
+  as RST, which RST would read as a link written in RST syntax or to a
+  script-capable target (errors), as a link to another non-web target, a link with
+  a user name in it or a reference to a word ending in an underscore (warnings),
+  or that holds a text-direction control character
+  (``ikp_data.rst_text.unsafe_reading``). In a curated field, a link written in RST
+  syntax to an http(s) URL or a plain mailto address is a warning, not an error.
 
 Each check returns ``Problem`` objects instead of raising, so the validator can
 report every problem in one run. Checks work on the *raw* YAML dictionaries and
@@ -29,12 +36,14 @@ schema's job, and a check should simply skip what it cannot interpret.
 from __future__ import annotations
 
 import datetime
+import re
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any, Iterable, Literal
 
 from ikp_data.derive import SIBLING_CONSISTENCY_FIELDS, largest_metre_value, slugify
 from ikp_data.html_check import check_summary_html
+from ikp_data import rst_text
 
 Severity = Literal["error", "warning"]
 
@@ -504,6 +513,111 @@ def check_telescope_aperture_has_a_size(records: list[RecordFile]) -> list[Probl
 
 
 # ---------------------------------------------------------------------------
+# 6. Form answers on the Datasets and Software pages
+# ---------------------------------------------------------------------------
+
+
+# How serious each finding of ``unsafe_reading`` is. This is the one place to
+# change a level. A warning is shown but does not fail ``--strict``.
+SEVERITY_BY_KIND: dict[str, Severity] = {
+    rst_text.LINK_SYNTAX: "error",
+    rst_text.LINK_SYNTAX_WEB: "error",
+    rst_text.SCRIPT_TARGET: "error",
+    rst_text.MAIL_HEADERS: "error",
+    rst_text.BLOCK_SYNTAX: "error",
+    rst_text.UNREADABLE: "error",
+    rst_text.OTHER_SCHEME: "warning",
+    rst_text.NAMED_REFERENCE: "warning",
+    rst_text.USERINFO_URL: "warning",
+}
+# In the curated fields, which are written as reStructuredText on purpose, a link
+# written in RST syntax to an http(s) URL or a plain mailto address is expected,
+# so it is a warning there. A link to any other target stays an error.
+CURATED_SEVERITY_OVERRIDES: dict[str, Severity] = {
+    rst_text.LINK_SYNTAX_WEB: "warning",
+}
+TEXT_DIRECTION_SEVERITY: Severity = "error"
+
+# Characters that change the direction text is drawn in (embeddings, overrides and
+# isolates). In an answer they can make a link or a name read differently from how
+# it is stored.
+_TEXT_DIRECTION_RE = re.compile("[\u202a-\u202e\u2066-\u2069]")
+
+# The curated fields the page templates write into RST without escaping, by record
+# type, so these are the ones worth reading. A dataset card writes the summary (at
+# the start of a block), the target audience and the primary recipient (each after a
+# label) and each wavelength regime (inside a badge role). A software card writes
+# ``curated.version`` (in place of the form's version) and no other curated field as
+# RST. Curated fields that appear only as escaped HTML attributes or table cells are
+# not read.
+_CURATED_FIELDS_BY_RECORD_TYPE = {
+    "datasets": ("summary", "target_audience", "primary_recipient", "wavelength_regime"),
+    "software": ("version",),
+}
+_CURATED_BLOCK_START_FIELDS = ("summary",)
+
+
+def _answer_strings(value: Any, path: str) -> Iterable[tuple[str, str]]:
+    """Every string in ``value`` with its field path, for example ``form_data.data_type[0]``."""
+    if isinstance(value, str):
+        yield path, value
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _answer_strings(item, f"{path}[{index}]")
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield from _answer_strings(item, f"{path}.{key}" if path else str(key))
+
+
+def _checked_fields(data: dict, record_type: str) -> Iterable[tuple[str, str, bool, bool]]:
+    """(field path, text, written at the start of a block, curated) for each field read."""
+    for path, text in _answer_strings(data.get("title"), "title"):
+        yield path, text, False, False
+    for path, text in _answer_strings(data.get("form_data"), "form_data"):
+        yield path, text, False, False
+    curated = data.get("curated")
+    if isinstance(curated, dict):
+        for name in _CURATED_FIELDS_BY_RECORD_TYPE[record_type]:
+            for path, text in _answer_strings(curated.get(name), f"curated.{name}"):
+                yield path, text, name in _CURATED_BLOCK_START_FIELDS, True
+
+
+def check_form_answers_read_as_text(records: list[RecordFile]) -> list[Problem]:
+    """A dataset or software answer must not read as a link the page should not make.
+
+    The loaders escape every answer before it reaches the page, so a hostile
+    answer cannot become a live link there. This check is the editor's early
+    warning: an answer such as ``javascript:alert(1)`` or a reStructuredText link
+    is refused when it is entered, not silently shown as text. It reads the title,
+    every ``form_data`` answer and the curated fields the templates write as
+    reStructuredText (``_CURATED_FIELDS_BY_RECORD_TYPE``) with
+    ``ikp_data.rst_text.unsafe_reading``, and refuses text-direction control
+    characters. A message names the field and never quotes the value. Each kind of
+    finding has its severity in ``SEVERITY_BY_KIND``.
+    """
+    problems: list[Problem] = []
+    for record_type in ("datasets", "software"):
+        for record in _records_of(records, record_type):
+            if not isinstance(record.data, dict):
+                continue  # reported by the schema
+            for path, text, at_block_start, curated in _checked_fields(record.data, record_type):
+                if _TEXT_DIRECTION_RE.search(text):
+                    problems.append(
+                        Problem(
+                            TEXT_DIRECTION_SEVERITY,
+                            record.file,
+                            f"{path}: contains a text-direction control character",
+                        )
+                    )
+                for kind, sentence in rst_text.unsafe_reading(text, at_block_start=at_block_start):
+                    severity = SEVERITY_BY_KIND[kind]
+                    if curated:
+                        severity = CURATED_SEVERITY_OVERRIDES.get(kind, severity)
+                    problems.append(Problem(severity, record.file, f"{path}: {sentence}"))
+    return problems
+
+
+# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 
@@ -521,4 +635,5 @@ def run_all_checks(records: list[RecordFile]) -> list[Problem]:
     problems.extend(check_opportunity_summary_html(records))
     problems.extend(check_visible_until_not_before_last_deadline(records))
     problems.extend(check_telescope_aperture_has_a_size(records))
+    problems.extend(check_form_answers_read_as_text(records))
     return problems

@@ -17,6 +17,8 @@ requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2",
     "pyyaml",
+    # The validator reads form answers as reStructuredText. Sphinx 8.1 needs this range.
+    "docutils>=0.20,<0.22",
 ]
 
 [tool.setuptools]
