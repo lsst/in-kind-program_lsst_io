@@ -45,13 +45,13 @@ Click a country in the table, or a marker on the map, to jump to its full profil
         <label>Type
           <select id="ikt-filter-type">
             <option value="">All</option>
-            {% for label, slug in all_types %}<option value="type-{{ slug }}">{{ label }}</option>{% endfor %}
+            {% for label, slug in all_types %}<option value="type-{{ slug | e }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         <label>Data product
           <select id="ikt-filter-product">
             <option value="">All</option>
-            {% for label, slug in all_products %}<option value="product-{{ slug }}">{{ label }}</option>{% endfor %}
+            {% for label, slug in all_products %}<option value="product-{{ slug | e }}">{{ label | e }}</option>{% endfor %}
           </select>
         </label>
         <label>GPUs
@@ -70,14 +70,14 @@ Click a country in the table, or a marker on the map, to jump to its full profil
         <svg viewBox="0 0 1000 500" width="100%" height="360" role="img" aria-label="World map showing IDAC and SPC locations">
           <rect x="0" y="0" width="1000" height="500" fill="#eef2f0"></rect>
           {% if world_outline_path %}
-          <path d="{{ world_outline_path }}" fill="#d7ded9" stroke="#c3ccc5" stroke-width="0.5"></path>
+          <path d="{{ world_outline_path | e }}" fill="#d7ded9" stroke="#c3ccc5" stroke-width="0.5"></path>
           {% endif %}
           {% for t in idacs %}
           {% if t.marker_x is not none %}
-          <circle class="ikt-map-marker" data-slug="{{ t.slug }}" data-tokens="{{ t.filter_tokens }}"
-                  cx="{{ t.marker_x }}" cy="{{ t.marker_y }}" r="{{ t.marker_r }}"
+          <circle class="ikt-map-marker" data-slug="{{ t.slug | e }}" data-tokens="{{ t.filter_tokens | e }}"
+                  cx="{{ t.marker_x | e }}" cy="{{ t.marker_y | e }}" r="{{ t.marker_r | e }}"
                   fill="{{ '#1f4f8b' if 'Data Facility' in t.idac_type else ('#1a5c33' if t.idac_type == 'SPC' else '#d35224') }}">
-            <title>{{ t.country }} ({{ t.idac_type }})</title>
+            <title>{{ t.country | e }} ({{ t.idac_type | e }})</title>
           </circle>
           {% endif %}
           {% endfor %}
@@ -105,19 +105,19 @@ Click a country in the table, or a marker on the map, to jump to its full profil
         <tbody>
           {% for t in idacs %}
           {% set cap = t.capacity or {} %}
-          <tr class="ikt-row" data-tokens="{{ t.filter_tokens }}"
-              data-country="{{ t.country }}"
-              data-type="{{ t.idac_type }}"
-              data-location="{{ t.location.city or '' }}"
-              data-storage="{{ cap.storage_pb_years if cap.storage_pb_years is not none else '' }}"
-              data-cpu="{{ cap.cpu_mhrs if cap.cpu_mhrs is not none else '' }}"
-              data-products="{{ t.product_count }}">
-            <td><button type="button" class="ikt-title-link" data-slug="{{ t.slug }}">{{ t.country }}</button></td>
-            <td>{{ t.idac_type }}</td>
-            <td>{{ t.location.city or 'TBA' }}</td>
-            <td class="num">{{ cap.storage_pb_years if cap.storage_pb_years is not none else 'TBD' }}</td>
-            <td class="num">{{ cap.cpu_mhrs if cap.cpu_mhrs is not none else 'TBD' }}</td>
-            <td class="num">{{ t.product_count }} / {{ t.product_total }}</td>
+          <tr class="ikt-row" data-tokens="{{ t.filter_tokens | e }}"
+              data-country="{{ t.country | e }}"
+              data-type="{{ t.idac_type | e }}"
+              data-location="{{ (t.location.city or '') | e }}"
+              data-storage="{{ (cap.storage_pb_years if cap.storage_pb_years is not none else '') | e }}"
+              data-cpu="{{ (cap.cpu_mhrs if cap.cpu_mhrs is not none else '') | e }}"
+              data-products="{{ t.product_count | e }}">
+            <td><button type="button" class="ikt-title-link" data-slug="{{ t.slug | e }}">{{ t.country | e }}</button></td>
+            <td>{{ t.idac_type | e }}</td>
+            <td>{{ (t.location.city or 'TBA') | e }}</td>
+            <td class="num">{{ (cap.storage_pb_years if cap.storage_pb_years is not none else 'TBD') | e }}</td>
+            <td class="num">{{ (cap.cpu_mhrs if cap.cpu_mhrs is not none else 'TBD') | e }}</td>
+            <td class="num">{{ t.product_count | e }} / {{ t.product_total | e }}</td>
           </tr>
           {% endfor %}
         </tbody>
