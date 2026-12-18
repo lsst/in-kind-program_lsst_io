@@ -113,7 +113,7 @@ def test_a_warning_kind_is_reported_as_a_warning(answer, kind):
 def test_the_severity_of_each_kind_is_set_in_one_table():
     kinds = {
         rst_text.LINK_SYNTAX, rst_text.LINK_SYNTAX_WEB, rst_text.SCRIPT_TARGET,
-        rst_text.MAIL_HEADERS, rst_text.BLOCK_SYNTAX, rst_text.UNREADABLE,
+        rst_text.MAIL_HEADERS, rst_text.BLOCK_SYNTAX, rst_text.UNREADABLE, rst_text.TOO_LONG,
         rst_text.OTHER_SCHEME, rst_text.NAMED_REFERENCE, rst_text.USERINFO_URL,
     }
     assert set(checks.SEVERITY_BY_KIND) == kinds
@@ -313,6 +313,106 @@ def test_a_text_direction_control_character_is_an_error(control):
 
 def test_other_invisible_characters_are_not_text_direction_controls():
     assert checks.check_form_answers_read_as_text([_dataset(access_url="a​b c")]) == []
+
+
+# -- text too long for docutils to read ------------------------------------------
+
+# What the check puts in front of an answer that is not at the start of a block.
+ANSWER_LABEL_LENGTH = len("**Answer:** ")
+HOSTILE_TAIL = " javascript:alert(1) `a <ftp://x>`_"
+
+
+def _text_whose_source_has_length(source_length, at_block_start):
+    """A one-line text with a hostile tail, that docutils is handed as ``source_length`` characters."""
+    label_length = 0 if at_block_start else ANSWER_LABEL_LENGTH
+    filler_length = source_length - label_length - len(HOSTILE_TAIL)
+    text = "a" * filler_length + HOSTILE_TAIL
+    assert len(text) + label_length == source_length
+    return text
+
+
+def test_the_length_limit_is_the_one_docutils_has():
+    import docutils.frontend
+    import docutils.parsers.rst
+
+    defaults = docutils.frontend.get_default_settings(docutils.parsers.rst.Parser)
+    assert rst_text.LINE_LENGTH_LIMIT == defaults.line_length_limit
+
+
+@pytest.mark.parametrize("at_block_start", [True, False])
+def test_text_at_the_limit_is_read_and_its_links_are_found(at_block_start):
+    text = _text_whose_source_has_length(rst_text.LINE_LENGTH_LIMIT, at_block_start)
+    kinds = _kinds(text, at_block_start=at_block_start)
+    assert rst_text.TOO_LONG not in kinds
+    assert rst_text.SCRIPT_TARGET in kinds
+    assert rst_text.LINK_SYNTAX in kinds
+
+
+@pytest.mark.parametrize("at_block_start", [True, False])
+def test_text_one_character_over_the_limit_is_reported_as_too_long(at_block_start):
+    text = _text_whose_source_has_length(rst_text.LINE_LENGTH_LIMIT + 1, at_block_start)
+    assert _kinds(text, at_block_start=at_block_start) == [rst_text.TOO_LONG]
+
+
+def test_the_label_counts_toward_the_limit_only_away_from_a_block_start():
+    # The same text is read at a block start and too long after a label.
+    text = _text_whose_source_has_length(rst_text.LINE_LENGTH_LIMIT, at_block_start=True)
+    assert rst_text.TOO_LONG not in _kinds(text, at_block_start=True)
+    assert _kinds(text, at_block_start=False) == [rst_text.TOO_LONG]
+
+
+def test_the_limit_applies_to_the_text_as_the_page_gets_it_with_its_spaces_collapsed():
+    spaced = "a" + " \n\t" * 10_000 + "b javascript:alert(1)"
+    assert _kinds(spaced) == [rst_text.SCRIPT_TARGET]
+
+
+def test_text_over_the_limit_is_not_parsed_and_is_reported_every_time(monkeypatch):
+    import docutils.core
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("over-limit text must not reach docutils")
+
+    monkeypatch.setattr(docutils.core, "publish_doctree", refuse)
+    text = "word " * 5_000
+    for _ in range(3):
+        assert _kinds(text) == [rst_text.TOO_LONG]
+        assert _kinds(text, at_block_start=True) == [rst_text.TOO_LONG]
+
+
+def test_the_too_long_sentence_says_what_stopped_and_never_quotes_the_text():
+    text = "secret-marker " + "x" * rst_text.LINE_LENGTH_LIMIT
+    ((kind, sentence),) = unsafe_reading(text)
+    assert kind == rst_text.TOO_LONG
+    assert "10,000" in sentence
+    assert "secret-marker" not in sentence
+
+
+def test_too_long_is_an_error_in_every_field_including_the_curated_ones():
+    assert checks.SEVERITY_BY_KIND[rst_text.TOO_LONG] == "error"
+    assert rst_text.TOO_LONG not in checks.CURATED_SEVERITY_OVERRIDES
+    text = "word " * 5_000
+    problems = checks.check_form_answers_read_as_text(
+        [_dataset(access_url=text, curated={"summary": text, "target_audience": text})]
+    )
+    assert [(p.severity, p.message.split(":")[0]) for p in problems] == [
+        ("error", "form_data.access_url"),
+        ("error", "curated.summary"),
+        ("error", "curated.target_audience"),
+    ]
+    assert "word word" not in "".join(p.message for p in problems)
+
+
+def test_known_bad_docutils_reads_nothing_from_a_line_over_its_limit():
+    # Why the check above is needed: without it, a long answer holding a hostile link
+    # would read as a document with no paragraph in it, and pass.
+    import docutils.core
+    import docutils.nodes
+
+    source = _text_whose_source_has_length(rst_text.LINE_LENGTH_LIMIT + 1, at_block_start=True)
+    doctree = docutils.core.publish_doctree(source, settings_overrides=dict(rst_text._READ_SETTINGS))
+    # Only a system message is left: no paragraph, so no link to find.
+    assert all(isinstance(node, docutils.nodes.system_message) for node in doctree.children)
+    assert list(doctree.findall(docutils.nodes.reference)) == []
 
 
 # -- reading never touches a file or the network ---------------------------------

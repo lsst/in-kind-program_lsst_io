@@ -26,6 +26,8 @@ visible when records are compared with each other:
   or that holds a text-direction control character
   (``ikp_data.rst_text.unsafe_reading``). In a curated field, a link written in RST
   syntax to an http(s) URL or a plain mailto address is a warning, not an error.
+  Text too long for docutils to read is an error too, because the check cannot look
+  for links in it.
 
 Each check returns ``Problem`` objects instead of raising, so the validator can
 report every problem in one run. Checks work on the *raw* YAML dictionaries and
@@ -526,6 +528,10 @@ SEVERITY_BY_KIND: dict[str, Severity] = {
     rst_text.MAIL_HEADERS: "error",
     rst_text.BLOCK_SYNTAX: "error",
     rst_text.UNREADABLE: "error",
+    # An answer the check cannot read is never "clean". This stays an error in the
+    # curated fields too, because the page writes them as reStructuredText and the
+    # check could not look for links: ``CURATED_SEVERITY_OVERRIDES`` leaves it alone.
+    rst_text.TOO_LONG: "error",
     rst_text.OTHER_SCHEME: "warning",
     rst_text.NAMED_REFERENCE: "warning",
     rst_text.USERINFO_URL: "warning",
