@@ -34,7 +34,10 @@ so ``data: 3 TB`` passes. It follows docutils' own list of URL schemes, so a tex
 such as ``vbscript:run``, ``s3://bucket`` or ``doi:10.1/x`` is not read as a link
 (the loader shows it as text), and Sphinx-only roles are not known to plain
 docutils (the loader's escape covers them). It is a check, not a complete filter:
-the loaders' escape is what keeps the page safe.
+the loaders' escape is what keeps the page safe. Text too long for docutils to read
+(about 10,000 characters) is reported as ``TOO_LONG``, because docutils parses nothing
+from it and an empty reading would look clean. The reading of each text is remembered
+(see ``_read_one_line``), so a caller that checks many times does not read a text twice.
 
 ``rst_value`` applies ``rst_text`` to every string in a value that may be a list
 or mapping, which is how the loaders escape a whole ``form_data`` section. The
@@ -42,6 +45,7 @@ originals stay in the record; the loaders add the escaped copy next to them so
 raw-HTML blocks (which need ``| e`` instead) read the plain text.
 """
 
+import functools
 import re
 import unicodedata
 from urllib.parse import urlsplit
@@ -230,6 +234,18 @@ MAIL_HEADERS = "mail_headers"  # a mailto: link that is more than a plain addres
 NAMED_REFERENCE = "named_reference"  # a word ending in an underscore, read as a reference
 BLOCK_SYNTAX = "block_syntax"  # the text starts a directive, list, comment or field
 UNREADABLE = "unreadable"  # docutils failed on the text
+TOO_LONG = "too_long"  # the text is longer than docutils will read, so nothing was checked
+
+# docutils refuses a source line longer than its ``line_length_limit`` and then parses
+# nothing, without raising: the document comes back empty. An empty reading would pass a
+# long answer that holds a ``javascript:`` link, so ``unsafe_reading`` reports such text
+# as ``TOO_LONG`` instead. This is docutils' default; a test compares it with the
+# installed docutils, so a change there is noticed.
+LINE_LENGTH_LIMIT = 10_000
+
+# What ``unsafe_reading`` puts in front of an answer that is not at the start of a block,
+# as the templates do after a label. It counts toward the line length limit.
+_ANSWER_LABEL = "**Answer:** "
 
 _SCRIPT_SCHEMES = {"javascript", "vbscript", "data"}
 # What may follow "mailto:" without being headers: an address and nothing after it.
@@ -246,6 +262,15 @@ _SENTENCES = {
     ),
     BLOCK_SYNTAX: "starts with reStructuredText block syntax (a directive, list, comment or field)",
     UNREADABLE: "cannot be read as text by the page build",
+    # Built from the limit, so the number in the message cannot drift from the check.
+    # The page build itself reads long text: a form answer is escaped by the loaders,
+    # and a curated field is written as reStructuredText, which is why this is an error
+    # and not a warning. It is the check that cannot read it, so the sentence says the
+    # check is what stopped. The edge is a little under the limit after a label.
+    TOO_LONG: (
+        f"is longer than the answer check can read (about {LINE_LENGTH_LIMIT:,} characters), "
+        "so it was not checked for links"
+    ),
 }
 
 # docutils reads the answer with nothing from the outside: no file inserted, no raw
@@ -299,6 +324,10 @@ def _is_web_or_plain_mail_target(target):
     return scheme == "mailto" and bool(_PLAIN_MAILTO_ADDRESS_RE.fullmatch(target[len("mailto:") :]))
 
 
+class _CannotReadText(Exception):
+    """docutils failed on a text. Raised, not returned, so ``lru_cache`` stores nothing."""
+
+
 def unsafe_reading(text, at_block_start=False):
     """What RST would read in ``text`` that the page should not make, as ``(kind, sentence)`` pairs.
 
@@ -314,17 +343,58 @@ def unsafe_reading(text, at_block_start=False):
     of a block (a card summary): there, text that opens a directive, list, comment
     or field is reported too, because nothing comes before it on the line. An
     answer after a label such as ``**Access:**`` is always inside a paragraph.
+
+    Text too long for docutils to read (``LINE_LENGTH_LIMIT``, counting the label
+    that is put in front of it when ``at_block_start`` is false) is reported as
+    ``TOO_LONG`` and not read at all.
     """
+    one_line = " ".join(str(text).split())
+    source = one_line if at_block_start else _ANSWER_LABEL + one_line
+    # docutils would parse nothing from a line this long (see ``LINE_LENGTH_LIMIT``).
+    if len(source) > LINE_LENGTH_LIMIT:
+        return [(TOO_LONG, _SENTENCES[TOO_LONG])]
+    try:
+        return list(_read_one_line(one_line, at_block_start))
+    except _CannotReadText:
+        # Reported, but never stored: see the comment over ``_read_one_line``.
+        return [(UNREADABLE, _SENTENCES[UNREADABLE])]
+
+
+# The reading of one text, remembered. A caller such as an editor checks the same few
+# hundred texts many times in one process, and docutils takes tens of milliseconds for
+# each, so reading a text once saves most of the time.
+#
+# * The key is the text alone (collapsed to one line) and ``at_block_start``, which
+#   changes what the same text means (``- item`` is a list at a block start and plain
+#   text after a label). The result is a tuple of sentences from ``_SENTENCES`` and never
+#   quotes the text, so a remembered result carries nothing from one record to another.
+# * The bound is 1,024 texts, each at most ``LINE_LENGTH_LIMIT`` characters (longer text
+#   never gets here): about 10 MB of ASCII, up to about 50 MB if every character takes
+#   four bytes. The least recently used text is dropped first.
+# * A failed reading is never stored. ``_CannotReadText`` is raised, and ``lru_cache``
+#   stores a return value but not an exception. A failure can depend on more than the
+#   text (a ``RecursionError`` when the call comes from deep in the stack), and a stored
+#   failure would make a good answer an error until the process ends.
+# * The value is a tuple, and ``unsafe_reading`` returns a new list each time, so a
+#   caller that changes its list cannot change the next caller's result.
+# * ``lru_cache`` is safe to call from several threads. Two threads reading the same new
+#   text may both parse it, and both get the same result.
+# * A ``.. role::`` line in a text leaves that role in docutils' registry for the rest of
+#   the process (``.. default-role::`` is reset by docutils after each parse). No result
+#   depends on it: a result comes only from links, references and the shape of the
+#   document, and a role that is defined or undefined leaves none of those.
+@functools.lru_cache(maxsize=1024)
+def _read_one_line(one_line, at_block_start):
+    """The ``(kind, sentence)`` pairs for one text, as a tuple. See the comment above."""
     # Imported here so the loaders, which only escape, do not need docutils.
     import docutils.core
     import docutils.nodes
 
-    one_line = " ".join(str(text).split())
-    source = one_line if at_block_start else "**Answer:** " + one_line
+    source = one_line if at_block_start else _ANSWER_LABEL + one_line
     try:
         doctree = docutils.core.publish_doctree(source, settings_overrides=dict(_READ_SETTINGS))
-    except Exception:  # docutils can fail on hostile nesting; the answer is then not safe text
-        return [(UNREADABLE, _SENTENCES[UNREADABLE])]
+    except Exception as error:  # docutils can fail on hostile nesting; the answer is then not safe text
+        raise _CannotReadText from error
 
     kinds = []
     if at_block_start and _starts_a_block(doctree, one_line):
@@ -361,4 +431,4 @@ def unsafe_reading(text, at_block_start=False):
         kinds.append(NAMED_REFERENCE)
     for _ in doctree.findall(docutils.nodes.citation_reference):
         kinds.append(NAMED_REFERENCE)
-    return [(kind, _SENTENCES[kind]) for kind in dict.fromkeys(kinds)]
+    return tuple((kind, _SENTENCES[kind]) for kind in dict.fromkeys(kinds))

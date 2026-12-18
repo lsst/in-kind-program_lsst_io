@@ -35,6 +35,8 @@ The suite has eight parts:
   templates escape every value they write into raw HTML; the software link split refuses an unsafe
   label or URL; and the validator refuses an answer that reads as a bad link. Each test reads the
   result back with docutils or `html.parser` and uses invented hostile values.
+  `test_answer_check_cache.py` covers the cache inside the answer check: it saves the parse, changes
+  no result, and keeps nothing it must not (a failed reading, a caller's change to a result).
 * **Link-check gate tests** (`test_linkcheck_gate.py`): the script that reads
   the link checker's report and decides whether the build passes (working
   links pass, timeouts warn, broken links fail).
