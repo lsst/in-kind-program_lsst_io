@@ -27,7 +27,8 @@ visible when records are compared with each other:
   (``ikp_data.rst_text.unsafe_reading``). In a curated field, a link written in RST
   syntax to an http(s) URL or a plain mailto address is a warning, not an error.
   Text too long for docutils to read is an error too, because the check cannot look
-  for links in it.
+  for links in it. The reading of each text is remembered, so checking the same
+  answer again is quick.
 
 Each check returns ``Problem`` objects instead of raising, so the validator can
 report every problem in one run. Checks work on the *raw* YAML dictionaries and
