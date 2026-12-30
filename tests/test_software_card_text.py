@@ -362,6 +362,11 @@ TYPED_ANSWERS = [
         "code: https://example.org/code, package: https://example.org/package",
         ["https://example.org/code", "https://example.org/package"],
     ),
+    # Commas and semicolons with no space.
+    (
+        "https://example.org/code,https://example.org/package;https://example.org/x",
+        ["https://example.org/code", "https://example.org/package", "https://example.org/x"],
+    ),
     # Addresses in brackets.
     (
         "Code (https://example.org/code) [https://example.org/package] <https://example.org/x>",

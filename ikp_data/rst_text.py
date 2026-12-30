@@ -14,7 +14,8 @@ What it does
 ``rst_text`` returns RST that shows the answer as written, except for links:
 
 * a plain ASCII ``http(s)`` URL becomes an explicit link, so it stays clickable.
-  A URL with a user name in it (``https://user@host/``), with non-ASCII
+  Two addresses joined by a comma or semicolon are two links. A URL with a user
+  name in it (``https://user@host/``), with non-ASCII
   letters in it (an internationalised host or path), or that Python cannot
   split into its parts (a stray square bracket), stays text;
 * a bare email address becomes an explicit ``mailto:`` link, without any
@@ -74,11 +75,23 @@ _PLAIN_HTTP_URL_RE = re.compile(rf"https?://[A-Za-z0-9]{_URL_CHARACTER}*", re.IG
 _AUTHORITY_RE = re.compile(r"https?://([^/?#]*)", re.IGNORECASE)
 
 # A candidate for a link inside running text: a URL is everything up to the next
-# whitespace. It is cut at typographic punctuation (see
+# whitespace, or up to a run of "," and ";" that is directly followed by "http://"
+# or "https://". People join addresses that way, and each one is then a candidate of
+# its own. Any other "," or ";" is part of the URL, and so is an address that follows
+# some other character (``.../save/https://...``, ``?u=https://...``).
+#
+# The candidate is cut at typographic punctuation (see
 # ``_cut_at_non_ascii_punctuation``), and the part before that point is checked as
-# a whole: it links if it is a plain URL and is text if it is not, so half a URL is
-# never linked. An email address is the usual local-part@domain shape.
-_URL_CANDIDATE_RE = re.compile(r"https?://\S+", re.IGNORECASE)
+# a whole: it links if it is a plain URL and is text if it is not. A candidate that
+# is refused is never shortened to make some of it linkable, so half a URL is never
+# linked. An email address is the usual local-part@domain shape.
+#
+# The pattern takes a whole run of "," and ";" at once, and only if neither another
+# one nor an address follows it. That keeps the matching time in proportion to the
+# length of the text: looking ahead from each mark of a long run would not.
+_URL_CANDIDATE_RE = re.compile(
+    r"https?://(?:[^\s,;]+|[,;]+(?![,;]|https?://))+", re.IGNORECASE
+)
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+")
 _LINK_CANDIDATE_RE = re.compile(
     rf"(?P<url>{_URL_CANDIDATE_RE.pattern})|(?P<email>{_EMAIL_RE.pattern})", re.IGNORECASE

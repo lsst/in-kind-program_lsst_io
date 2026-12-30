@@ -6,6 +6,8 @@ every link it holds. A string-only check could not tell "escaped" from "escaped
 wrongly", so most cases look at the parsed result.
 """
 
+import time
+
 import docutils.core
 import docutils.nodes
 import pytest
@@ -270,3 +272,81 @@ def test_a_url_that_cannot_be_split_is_shown_as_text(url):
 def test_square_brackets_in_a_path_stay_part_of_a_link():
     url = "https://example.org/x[1]"
     assert _links(url) == [url]
+
+
+# --- Addresses joined by a comma or semicolon -------------------------------
+
+
+@pytest.mark.parametrize(
+    "answer, expected_links",
+    [
+        ("https://a.org/x,https://b.org/y", ["https://a.org/x", "https://b.org/y"]),
+        ("https://a.org/x;https://b.org/y", ["https://a.org/x", "https://b.org/y"]),
+        ("https://a.org/x,;,http://b.org/y", ["https://a.org/x", "http://b.org/y"]),
+        ("HTTP://a.org,HTTPS://b.org", ["HTTP://a.org", "HTTPS://b.org"]),
+        (
+            "(https://a.org/x;https://b.org/y);https://c.org/z.",
+            ["https://a.org/x", "https://b.org/y", "https://c.org/z"],
+        ),
+        ("https://a.org/x,https://", ["https://a.org/x"]),
+    ],
+)
+def test_addresses_joined_by_a_comma_or_semicolon_are_separate_links(answer, expected_links):
+    assert _links(answer) == expected_links
+    assert _shown_text(answer) == answer
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://a.org/x,y",
+        "https://a.org/x;y=1",
+        "https://a.org/x,,y",
+        "https://a.org/x,http-notes",
+        "https://a.org/x;https:y",
+        "https://web.example/save/https://a.org",
+        "https://a.org/go?u=https://b.org",
+        "https://a.org/go?u=1,2&v=https://b.org",
+    ],
+)
+def test_any_other_comma_semicolon_or_inner_address_stays_in_one_link(url):
+    assert _links(url) == [url]
+
+
+@pytest.mark.parametrize(
+    "answer, expected_links",
+    [
+        # What follows the mark has a user name: only what precedes it links.
+        ("https://user,https://x@evil.example/", ["https://user"]),
+        ("https://a.org;https://trusted.org@evil.example", ["https://a.org"]),
+        # What precedes the mark is refused: the address after it links.
+        ("https://x@evil.example/,https://a.org", ["https://a.org"]),
+        ("http://a.org[,https://b.org", ["https://b.org"]),
+        ("https://a.org/`x,https://b.org", ["https://b.org"]),
+        ("https://b\u00fccher.example,https://a.org", ["https://a.org"]),
+        # No address follows the mark, so nothing is cut off the user name.
+        ("https://trusted.org;@evil.example", []),
+        ("https://trusted.org,x@evil.example", []),
+    ],
+)
+def test_each_of_two_joined_addresses_is_judged_on_its_own(answer, expected_links):
+    assert _links(answer) == expected_links
+    assert _shown_text(answer) == answer
+
+
+@pytest.mark.parametrize(
+    "text, link_count",
+    [
+        ("https://a," * 10_000, 10_000),
+        ("," * 100_000, 0),
+        ("https://a" + "," * 100_000, 1),
+        ("https://a" + "," * 100_000 + "https://b", 2),
+    ],
+)
+def test_long_runs_of_addresses_and_marks_are_read_in_reasonable_time(text, link_count):
+    """Each of these takes well under a second. A pattern that looks ahead from every
+    mark of a run takes time in proportion to the square of its length, far over
+    the limit, which is wide enough for a slow machine."""
+    start = time.perf_counter()
+    assert rst_text(text).count(">`__") == link_count
+    assert time.perf_counter() - start < 10
