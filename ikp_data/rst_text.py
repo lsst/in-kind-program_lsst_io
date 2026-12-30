@@ -14,8 +14,9 @@ What it does
 ``rst_text`` returns RST that shows the answer as written, except for links:
 
 * a plain ASCII ``http(s)`` URL becomes an explicit link, so it stays clickable.
-  A URL with a user name in it (``https://user@host/``), or with non-ASCII
-  letters in it (an internationalised host or path), stays text;
+  A URL with a user name in it (``https://user@host/``), with non-ASCII
+  letters in it (an internationalised host or path), or that Python cannot
+  split into its parts (a stray square bracket), stays text;
 * a bare email address becomes an explicit ``mailto:`` link, without any
   ``?subject=...`` headers: the headers stay text after the link;
 * every other scheme (``javascript:``, ``data:``, ``ftp:`` ...) stays plain text;
@@ -102,11 +103,28 @@ def is_plain_http_url(url):
 
     A URL with a user name or password (``https://user:pw@host/``,
     ``https://trusted.org@evil.example/``) is not plain: the part before the ``@``
-    can make the link look as if it leads somewhere else.
+    can make the link look as if it leads somewhere else. A URL that Python
+    cannot split is not plain either: the page build splits a link whose text is
+    its address, and stops on one it cannot split.
     """
     if not _PLAIN_HTTP_URL_RE.fullmatch(url):
         return False
+    if not _can_be_split(url):
+        return False
     return "@" not in _AUTHORITY_RE.match(url).group(1)
+
+
+def _can_be_split(url):
+    """False if ``urlsplit`` refuses ``url``, as it does for ``http://a.org[``.
+
+    The characters of such a URL are all allowed in one; it is the square
+    brackets, in the host name part, that are in the wrong places.
+    """
+    try:
+        urlsplit(url)
+    except ValueError:
+        return False
+    return True
 
 
 def rst_link(label, url):

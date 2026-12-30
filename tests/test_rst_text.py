@@ -247,3 +247,26 @@ def test_typographic_punctuation_ends_a_url_and_the_ascii_part_links(answer, exp
 def test_a_url_with_non_ascii_letters_is_shown_as_text(answer):
     assert _links(answer) == []
     assert _shown_text(answer) == answer
+
+
+# Square brackets in the host name part that ``urllib.parse.urlsplit`` refuses.
+UNSPLITTABLE_URLS = [
+    "https://example.org[1]",
+    "http://a.org[",
+    "http://a].org",
+    "https://[::1",
+    "HTTPS://[abc]/x",
+]
+
+
+@pytest.mark.parametrize("url", UNSPLITTABLE_URLS)
+def test_a_url_that_cannot_be_split_is_shown_as_text(url):
+    assert not is_plain_http_url(url)
+    answer = f"See {url} today"
+    assert _links(answer) == []
+    assert _shown_text(answer) == answer
+
+
+def test_square_brackets_in_a_path_stay_part_of_a_link():
+    url = "https://example.org/x[1]"
+    assert _links(url) == [url]
