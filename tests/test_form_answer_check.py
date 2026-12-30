@@ -115,6 +115,7 @@ def test_the_severity_of_each_kind_is_set_in_one_table():
         rst_text.LINK_SYNTAX, rst_text.LINK_SYNTAX_WEB, rst_text.SCRIPT_TARGET,
         rst_text.MAIL_HEADERS, rst_text.BLOCK_SYNTAX, rst_text.UNREADABLE, rst_text.TOO_LONG,
         rst_text.OTHER_SCHEME, rst_text.NAMED_REFERENCE, rst_text.USERINFO_URL,
+        rst_text.UNSPLITTABLE_URL,
     }
     assert set(checks.SEVERITY_BY_KIND) == kinds
     assert {k for k, v in checks.SEVERITY_BY_KIND.items() if v == "warning"} == {
@@ -539,3 +540,44 @@ def test_a_warning_alone_passes_strict_and_is_shown(tmp_path, capsys):
 def test_the_fixture_data_passes_the_rule():
     problems, _ = validate.validate_data_dir(FIXTURE_DATA_DIR)
     assert problems == []
+
+
+# --- An address that cannot be split into its parts -------------------------
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "See https://example.org[1] for more",
+        "https://[::1",
+        "https://a]b",
+        "`the site <https://example.org[1]>`__",
+        "`the site <http://a.org[>`_",
+    ],
+)
+def test_an_address_that_cannot_be_split_is_a_finding_and_not_a_crash(text):
+    assert rst_text.UNSPLITTABLE_URL in _kinds(text)
+
+
+def test_a_bare_address_is_judged_by_the_part_rst_would_link():
+    """docutils links only ``http://a`` of ``http://a.org[``, and that part splits."""
+    assert _kinds("http://a.org[") == []
+
+
+def test_an_unsplittable_address_is_an_error_that_names_the_field_and_quotes_nothing():
+    text = "https://secret-marker.org[1]"
+    problems = checks.check_form_answers_read_as_text(
+        [_dataset(access_url=text, curated={"summary": text})]
+    )
+    assert [(p.severity, p.file, p.message.split(":")[0]) for p in problems] == [
+        ("error", "datasets/X.yaml", "form_data.access_url"),
+        ("error", "datasets/X.yaml", "curated.summary"),
+    ]
+    assert all("secret-marker" not in p.message for p in problems)
+
+
+def test_the_other_records_are_checked_after_an_unsplittable_address():
+    problems = checks.check_form_answers_read_as_text(
+        [_dataset(access_url="https://[::1"), _dataset(access_url="javascript:alert(1)")]
+    )
+    assert len(problems) == 2

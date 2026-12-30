@@ -16,6 +16,7 @@ from pathlib import Path
 import docutils.core
 import docutils.nodes
 import jinja2
+import pytest
 import yaml
 
 from ikp_data.loaders import build_contexts
@@ -324,3 +325,92 @@ def test_updated_date_is_shown_with_no_unknown_fallback(tmp_path):
     assert "*Updated: 2027-03-01*" in text
     assert 'data-updated="2027-03-01"' in text
     assert "<td>2027-03-01</td>" in text
+
+
+# --- Links and Documentation: the answer as typed ---------------------------
+
+LINK_ROWS = [("software_url", "Links:"), ("documentation", "Documentation:")]
+
+# (answer as typed, the addresses it links). All invented.
+TYPED_ANSWERS = [
+    # Labels with only spaces between them.
+    (
+        "Code repository: https://example.org/code Package page: https://example.org/package",
+        ["https://example.org/code", "https://example.org/package"],
+    ),
+    # A sentence.
+    (
+        "The code is at https://example.org/code and the package at https://example.org/package.",
+        ["https://example.org/code", "https://example.org/package"],
+    ),
+    # Bullets on their own lines, which the page joins into one line.
+    (
+        "- code: https://example.org/code\n- package: https://example.org/package",
+        ["https://example.org/code", "https://example.org/package"],
+    ),
+    (
+        "\u2022 https://example.org/code \u2022 https://example.org/package",
+        ["https://example.org/code", "https://example.org/package"],
+    ),
+    # Semicolons.
+    (
+        "code: https://example.org/code; package: https://example.org/package",
+        ["https://example.org/code", "https://example.org/package"],
+    ),
+    # Commas.
+    (
+        "code: https://example.org/code, package: https://example.org/package",
+        ["https://example.org/code", "https://example.org/package"],
+    ),
+    # Commas and semicolons with no space.
+    (
+        "https://example.org/code,https://example.org/package;https://example.org/x",
+        ["https://example.org/code", "https://example.org/package", "https://example.org/x"],
+    ),
+    # Addresses in brackets.
+    (
+        "Code (https://example.org/code) [https://example.org/package] <https://example.org/x>",
+        ["https://example.org/code", "https://example.org/package", "https://example.org/x"],
+    ),
+    # A scheme in capitals.
+    (
+        "HTTP://example.org/code HTTPS://EXAMPLE.ORG/package",
+        ["HTTP://example.org/code", "HTTPS://EXAMPLE.ORG/package"],
+    ),
+    # Markup characters in the words and in the address.
+    (
+        "my_pkg *docs*: https://example.org/a_b_c_",
+        ["https://example.org/a_b_c_"],
+    ),
+    # No address at all: the words are the answer.
+    ("see the project website", []),
+]
+
+
+def card_row(page_text, label):
+    """The card's "**<label>** ..." line, or None when the card has no such row."""
+    for line in page_text.splitlines():
+        if line.strip().startswith(f"**{label}**"):
+            return line.strip()
+    return None
+
+
+@pytest.mark.parametrize("field, label", LINK_ROWS)
+@pytest.mark.parametrize("answer, addresses", TYPED_ANSWERS)
+def test_a_link_row_keeps_every_word_and_links_every_address(
+    tmp_path, field, label, answer, addresses
+):
+    row = card_row(render_card_text(tmp_path, form_data={field: answer}), label)
+    document, warnings = parse_rst(row)
+    assert warnings == ""
+    links = [r["refuri"] for r in document.findall(docutils.nodes.reference)]
+    assert links == addresses
+    # The page collapses white space; nothing else about the answer changes.
+    assert document.children[0].astext() == f"{label} {' '.join(answer.split())}"
+
+
+@pytest.mark.parametrize("field, label", LINK_ROWS)
+def test_a_link_row_is_hidden_when_there_is_no_answer(tmp_path, field, label):
+    for index, empty in enumerate((None, "", "  \n ")):
+        page = render_card_text(tmp_path / str(index), form_data={field: empty})
+        assert card_row(page, label) is None

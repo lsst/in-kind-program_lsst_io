@@ -654,12 +654,12 @@ class SoftwareFormData(_RejectSubmitterPii):
         "Name of the software product.", rendered=True, default=None
     )
     software_url: str | None = _field(
-        "Where to find the software; links are extracted for the card.",
+        "Where to find the software; shown as typed, with each web address a link.",
         rendered=True,
         default=None,
     )
     documentation: str | None = _field(
-        "Where to find the documentation; links are extracted for the card.",
+        "Where to find the documentation; shown as typed, with each web address a link.",
         rendered=True,
         default=None,
     )

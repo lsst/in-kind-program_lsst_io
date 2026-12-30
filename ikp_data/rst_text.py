@@ -14,8 +14,10 @@ What it does
 ``rst_text`` returns RST that shows the answer as written, except for links:
 
 * a plain ASCII ``http(s)`` URL becomes an explicit link, so it stays clickable.
-  A URL with a user name in it (``https://user@host/``), or with non-ASCII
-  letters in it (an internationalised host or path), stays text;
+  Two addresses joined by a comma or semicolon are two links. A URL with a user
+  name in it (``https://user@host/``), with non-ASCII
+  letters in it (an internationalised host or path), or that Python cannot
+  split into its parts (a stray square bracket), stays text;
 * a bare email address becomes an explicit ``mailto:`` link, without any
   ``?subject=...`` headers: the headers stay text after the link;
 * every other scheme (``javascript:``, ``data:``, ``ftp:`` ...) stays plain text;
@@ -28,8 +30,9 @@ ellipses are left alone, so Sphinx sets them typographically as usual.
 ``unsafe_reading`` is the reverse check, for the validator: it reads an answer as
 RST the way a page would if nobody had escaped it, and reports what it would
 become that the page should not make: a link written in RST syntax, a link to a
-script-capable or other non-web target, a ``mailto:`` link with headers, a word
-that RST reads as a reference. It reads with docutils, not with a scheme pattern,
+script-capable or other non-web target, a ``mailto:`` link with headers, a link
+to an address Python cannot split into its parts, a word that RST reads as a
+reference. It reads with docutils, not with a scheme pattern,
 so ``data: 3 TB`` passes. It follows docutils' own list of URL schemes, so a text
 such as ``vbscript:run``, ``s3://bucket`` or ``doi:10.1/x`` is not read as a link
 (the loader shows it as text), and Sphinx-only roles are not known to plain
@@ -72,11 +75,23 @@ _PLAIN_HTTP_URL_RE = re.compile(rf"https?://[A-Za-z0-9]{_URL_CHARACTER}*", re.IG
 _AUTHORITY_RE = re.compile(r"https?://([^/?#]*)", re.IGNORECASE)
 
 # A candidate for a link inside running text: a URL is everything up to the next
-# whitespace. It is cut at typographic punctuation (see
+# whitespace, or up to a run of "," and ";" that is directly followed by "http://"
+# or "https://". People join addresses that way, and each one is then a candidate of
+# its own. Any other "," or ";" is part of the URL, and so is an address that follows
+# some other character (``.../save/https://...``, ``?u=https://...``).
+#
+# The candidate is cut at typographic punctuation (see
 # ``_cut_at_non_ascii_punctuation``), and the part before that point is checked as
-# a whole: it links if it is a plain URL and is text if it is not, so half a URL is
-# never linked. An email address is the usual local-part@domain shape.
-_URL_CANDIDATE_RE = re.compile(r"https?://\S+", re.IGNORECASE)
+# a whole: it links if it is a plain URL and is text if it is not. A candidate that
+# is refused is never shortened to make some of it linkable, so half a URL is never
+# linked. An email address is the usual local-part@domain shape.
+#
+# The pattern takes a whole run of "," and ";" at once, and only if neither another
+# one nor an address follows it. That keeps the matching time in proportion to the
+# length of the text: looking ahead from each mark of a long run would not.
+_URL_CANDIDATE_RE = re.compile(
+    r"https?://(?:[^\s,;]+|[,;]+(?![,;]|https?://))+", re.IGNORECASE
+)
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+")
 _LINK_CANDIDATE_RE = re.compile(
     rf"(?P<url>{_URL_CANDIDATE_RE.pattern})|(?P<email>{_EMAIL_RE.pattern})", re.IGNORECASE
@@ -102,11 +117,28 @@ def is_plain_http_url(url):
 
     A URL with a user name or password (``https://user:pw@host/``,
     ``https://trusted.org@evil.example/``) is not plain: the part before the ``@``
-    can make the link look as if it leads somewhere else.
+    can make the link look as if it leads somewhere else. A URL that Python
+    cannot split is not plain either: the page build splits a link whose text is
+    its address, and stops on one it cannot split.
     """
     if not _PLAIN_HTTP_URL_RE.fullmatch(url):
         return False
+    if not _can_be_split(url):
+        return False
     return "@" not in _AUTHORITY_RE.match(url).group(1)
+
+
+def _can_be_split(url):
+    """False if ``urlsplit`` refuses ``url``, as it does for ``http://a.org[``.
+
+    The characters of such a URL are all allowed in one; it is the square
+    brackets, in the host name part, that are in the wrong places.
+    """
+    try:
+        urlsplit(url)
+    except ValueError:
+        return False
+    return True
 
 
 def rst_link(label, url):
@@ -234,6 +266,7 @@ MAIL_HEADERS = "mail_headers"  # a mailto: link that is more than a plain addres
 NAMED_REFERENCE = "named_reference"  # a word ending in an underscore, read as a reference
 BLOCK_SYNTAX = "block_syntax"  # the text starts a directive, list, comment or field
 UNREADABLE = "unreadable"  # docutils failed on the text
+UNSPLITTABLE_URL = "unsplittable_url"  # a link to an address ``urlsplit`` refuses
 TOO_LONG = "too_long"  # the text is longer than docutils will read, so nothing was checked
 
 # docutils refuses a source line longer than its ``line_length_limit`` and then parses
@@ -262,6 +295,10 @@ _SENTENCES = {
     ),
     BLOCK_SYNTAX: "starts with reStructuredText block syntax (a directive, list, comment or field)",
     UNREADABLE: "cannot be read as text by the page build",
+    UNSPLITTABLE_URL: (
+        "reads as a link to an address that cannot be split into its parts "
+        "(check its square brackets), so the page build cannot make a link to it"
+    ),
     # Built from the limit, so the number in the message cannot drift from the check.
     # The page build itself reads long text: a form answer is escaped by the loaders,
     # and a curated field is written as reStructuredText, which is why this is an error
@@ -401,6 +438,10 @@ def _read_one_line(one_line, at_block_start):
         kinds.append(BLOCK_SYNTAX)
     for node in doctree.findall(docutils.nodes.reference):
         target = node.get("refuri")
+        # First, because nothing below can look into a target that cannot be split.
+        if target is not None and not _can_be_split(target):
+            kinds.append(UNSPLITTABLE_URL)
+            continue
         if node.rawsource.startswith("`"):
             kinds.append(LINK_SYNTAX_WEB if _is_web_or_plain_mail_target(target) else LINK_SYNTAX)
             if _has_userinfo(target):

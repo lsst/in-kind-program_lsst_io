@@ -32,8 +32,9 @@ The suite has eight parts:
 * **Escaping tests** (`test_rst_text.py`, `test_answer_escaping.py`, `test_raw_html_escaping.py`,
   `test_form_answer_check.py`): a form answer or title stays text. `rst_text` escapes what
   reStructuredText reads as markup and writes plain `http(s)` URLs and emails as links; the card
-  templates escape every value they write into raw HTML; the software link split refuses an unsafe
-  label or URL; and the validator refuses an answer that reads as a bad link. Each test reads the
+  templates escape every value they write into raw HTML; the software card's "Links" and
+  "Documentation" rows show the answer as typed, with each web address a link; and the validator
+  refuses an answer that reads as a bad link. Each test reads the
   result back with docutils or `html.parser` and uses invented hostile values.
   `test_answer_check_cache.py` covers the cache inside the answer check: it saves the parse, changes
   no result, and keeps nothing it must not (a failed reading, a caller's change to a result).
