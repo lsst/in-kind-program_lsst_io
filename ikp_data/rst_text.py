@@ -29,8 +29,9 @@ ellipses are left alone, so Sphinx sets them typographically as usual.
 ``unsafe_reading`` is the reverse check, for the validator: it reads an answer as
 RST the way a page would if nobody had escaped it, and reports what it would
 become that the page should not make: a link written in RST syntax, a link to a
-script-capable or other non-web target, a ``mailto:`` link with headers, a word
-that RST reads as a reference. It reads with docutils, not with a scheme pattern,
+script-capable or other non-web target, a ``mailto:`` link with headers, a link
+to an address Python cannot split into its parts, a word that RST reads as a
+reference. It reads with docutils, not with a scheme pattern,
 so ``data: 3 TB`` passes. It follows docutils' own list of URL schemes, so a text
 such as ``vbscript:run``, ``s3://bucket`` or ``doi:10.1/x`` is not read as a link
 (the loader shows it as text), and Sphinx-only roles are not known to plain
@@ -252,6 +253,7 @@ MAIL_HEADERS = "mail_headers"  # a mailto: link that is more than a plain addres
 NAMED_REFERENCE = "named_reference"  # a word ending in an underscore, read as a reference
 BLOCK_SYNTAX = "block_syntax"  # the text starts a directive, list, comment or field
 UNREADABLE = "unreadable"  # docutils failed on the text
+UNSPLITTABLE_URL = "unsplittable_url"  # a link to an address ``urlsplit`` refuses
 TOO_LONG = "too_long"  # the text is longer than docutils will read, so nothing was checked
 
 # docutils refuses a source line longer than its ``line_length_limit`` and then parses
@@ -280,6 +282,10 @@ _SENTENCES = {
     ),
     BLOCK_SYNTAX: "starts with reStructuredText block syntax (a directive, list, comment or field)",
     UNREADABLE: "cannot be read as text by the page build",
+    UNSPLITTABLE_URL: (
+        "reads as a link to an address that cannot be split into its parts "
+        "(check its square brackets), so the page build cannot make a link to it"
+    ),
     # Built from the limit, so the number in the message cannot drift from the check.
     # The page build itself reads long text: a form answer is escaped by the loaders,
     # and a curated field is written as reStructuredText, which is why this is an error
@@ -419,6 +425,10 @@ def _read_one_line(one_line, at_block_start):
         kinds.append(BLOCK_SYNTAX)
     for node in doctree.findall(docutils.nodes.reference):
         target = node.get("refuri")
+        # First, because nothing below can look into a target that cannot be split.
+        if target is not None and not _can_be_split(target):
+            kinds.append(UNSPLITTABLE_URL)
+            continue
         if node.rawsource.startswith("`"):
             kinds.append(LINK_SYNTAX_WEB if _is_web_or_plain_mail_target(target) else LINK_SYNTAX)
             if _has_userinfo(target):

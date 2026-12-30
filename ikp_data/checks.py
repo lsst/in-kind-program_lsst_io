@@ -20,10 +20,11 @@ visible when records are compared with each other:
   deadline (a warning);
 * a telescope whose ``aperture`` text has no size in metres (a warning);
 * a dataset or software form answer, title or curated field that the page writes
-  as RST, which RST would read as a link written in RST syntax or to a
-  script-capable target (errors), as a link to another non-web target, a link with
-  a user name in it or a reference to a word ending in an underscore (warnings),
-  or that holds a text-direction control character
+  as RST, which RST would read as a link written in RST syntax, a link to a
+  script-capable target or a link to an address that cannot be split into its
+  parts (errors), as a link to another non-web target, a link with a user name
+  in it or a reference to a word ending in an underscore (warnings), or that
+  holds a text-direction control character
   (``ikp_data.rst_text.unsafe_reading``). In a curated field, a link written in RST
   syntax to an http(s) URL or a plain mailto address is a warning, not an error.
   Text too long for docutils to read is an error too, because the check cannot look
@@ -529,6 +530,9 @@ SEVERITY_BY_KIND: dict[str, Severity] = {
     rst_text.MAIL_HEADERS: "error",
     rst_text.BLOCK_SYNTAX: "error",
     rst_text.UNREADABLE: "error",
+    # The page build stops on such a link, and a curated field can hold one: it is
+    # written as reStructuredText.
+    rst_text.UNSPLITTABLE_URL: "error",
     # An answer the check cannot read is never "clean". This stays an error in the
     # curated fields too, because the page writes them as reStructuredText and the
     # check could not look for links: ``CURATED_SEVERITY_OVERRIDES`` leaves it alone.
